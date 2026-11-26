@@ -1,0 +1,55 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from sqlalchemy.engine import make_url
+
+# Prima di importare l'app: i test usano un database separato, così i tuoi dati restano intatti.
+# Il suo indirizzo è quello del tuo .env, con "_test" in fondo al nome
+# (es. catalogo_reti -> catalogo_reti_test), così utente e password restano gli stessi.
+load_dotenv()
+URL_PRINCIPALE = make_url(os.getenv("DATABASE_URL", "postgresql+psycopg:///catalogo_reti"))
+URL_TEST = URL_PRINCIPALE.set(database=URL_PRINCIPALE.database + "_test")
+os.environ["DATABASE_URL"] = URL_TEST.render_as_string(hide_password=False)
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from app.database import engine
+from app.main import app
+
+CARTELLA_DB = Path(__file__).parent.parent / "db"
+
+
+def _per_psycopg(url):
+    """psycopg vuole 'postgresql://...' senza il '+psycopg' che usa SQLAlchemy."""
+    return url.set(drivername="postgresql").render_as_string(hide_password=False)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def database_di_test():
+    # Una volta per sessione: crea il database dei test se non esiste ancora
+    url_admin = _per_psycopg(URL_PRINCIPALE.set(database="postgres"))
+    with psycopg.connect(url_admin, autocommit=True) as connessione:
+        esiste = connessione.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s", (URL_TEST.database,)
+        ).fetchone()
+        if esiste is None:
+            connessione.execute(f'CREATE DATABASE "{URL_TEST.database}"')
+
+
+@pytest.fixture
+def client():
+    # Prima di ogni test: ricrea le tabelle e ricarica i dati iniziali
+    sql = (CARTELLA_DB / "schema.sql").read_text(encoding="utf-8") + "\n" + \
+          (CARTELLA_DB / "seed.sql").read_text(encoding="utf-8")
+    connessione = engine.raw_connection()
+    try:
+        connessione.cursor().execute(sql)
+        connessione.commit()
+    finally:
+        connessione.close()
+
+    with TestClient(app) as c:
+        yield c
