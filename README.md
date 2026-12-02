@@ -9,28 +9,24 @@ L'idea completa, riquadro per riquadro, è in [CANVAS.md](CANVAS.md).
 
 ## Avvio
 
-**Windows (PowerShell)**
+Nel terminale Ubuntu (anche su Windows con WSL), Mac o Linux.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env          # poi apri .env e scrivi la tua password di PostgreSQL
-
-createdb -U postgres catalogo_reti
-psql -U postgres -d catalogo_reti -f db/schema.sql
-psql -U postgres -d catalogo_reti -f db/seed.sql
-
-fastapi dev app/main.py         # poi apri http://localhost:8000/docs
-```
-
-**Mac / Linux**
+**La prima volta, tutto in un comando:**
 
 ```bash
-python -m venv .venv
+bash avvia.sh
+```
+
+Crea l'ambiente Python, installa le librerie, crea `.env` e il database, carica tabelle
+e dati iniziali e lancia i test.
+
+**A mano, passo per passo:**
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # poi in .env usa la riga per Mac / Linux
+cp .env.example .env
 
 createdb catalogo_reti
 psql -d catalogo_reti -f db/schema.sql
@@ -38,6 +34,30 @@ psql -d catalogo_reti -f db/seed.sql
 
 fastapi dev app/main.py         # poi apri http://localhost:8000/docs
 ```
+
+## Importare le reti (metriche e spiegazioni)
+
+```bash
+source .venv/bin/activate
+python -m scripts.importa_reti
+```
+
+Scarica 10 reti da [Netzschleuder](https://networks.skewed.de), calcola le metriche con
+networkx e le salva nel database, con una spiegazione in parole semplici. Ci mette qualche
+minuto. Si può rilanciare: le reti già presenti vengono aggiornate, non duplicate.
+Attenzione: `bash avvia.sh` ricrea le tabelle da zero, quindi dopo va rilanciato anche questo.
+
+- `scripts/metriche.py`: i calcoli e le frasi (nessun internet, nessun database: si testa da solo)
+- `scripts/importa_reti.py`: l'elenco delle reti, il download e il salvataggio
+
+Le spiegazioni sono costruite con regole a partire dai numeri, con i termini di paragone
+di M. Newman, *Networks: An Introduction* (Oxford University Press, 2010):
+
+- **clustering** (§8.6): calcolato come nel libro e confrontato con quello atteso in una
+  rete casuale con **gli stessi gradi** dei nodi (eq. 8.24). Una rete casuale qualsiasi
+  sarebbe un paragone sbagliato quando ci sono hub: il caso da solo crea già molti triangoli;
+- **assortatività** (§8.7): le reti sociali tendono ad averla positiva, quelle biologiche e
+  tecnologiche negativa; la spiegazione dice se la rete si comporta come il suo tipo.
 
 ## Test
 
@@ -53,7 +73,7 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 | Tabella | Cosa ricorda | Relazioni |
 |---|---|---|
 | `utenti` | chi usa l'app | |
-| `domini` | biologia, collaborazioni, neuroscienze | un dominio ha tante reti (uno a molti) |
+| `domini` | biologia, collaborazioni, neuroscienze, sociali | un dominio ha tante reti (uno a molti) |
 | `reti` | le reti e le loro metriche | appartiene a un dominio |
 | `tag` | parole chiave | |
 | `reti_tag` | tabella ponte | reti ↔ tag (molti a molti) |
@@ -67,6 +87,7 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 | `GET /domini` | elenco domini | no |
 | `GET /tag` | elenco tag | no |
 | `GET /reti?dominio_id=&tag=` | catalogo con filtri | no |
+| `GET /reti/confronta?a=&b=` | confronta due reti: valori affiancati, quale è più alto, differenze a parole (400 se è la stessa rete; 404 se una non esiste) | no |
 | `GET /reti/{rete_id}` | dettaglio di una rete (404 se non esiste) | no |
 | `GET /preferiti` | i miei preferiti | sì |
 | `POST /reti/{rete_id}/preferito` | salva (201; 404 se la rete non esiste; 409 se già salvata) | sì |
@@ -86,6 +107,28 @@ in `app/finto.py`). Per trovare tutto ciò che va sostituito: `grep -rn FINTO ap
   sono pronte. Un vincolo nel database impedisce che una rete risulti "importata" senza metriche.
 - **I permessi si controllano nel backend**: ogni utente vede e modifica solo i propri preferiti.
 - **Catalogo pubblico, preferiti riservati**: chiunque può esplorare, il login serve per salvare.
+- **Indici sulle colonne dei filtri** (`reti.dominio_id`, `reti_tag.tag_id`): i filtri del
+  catalogo restano veloci anche con molte reti.
+- **Metriche non calcolabili = vuote (NULL), mai 0.** Se tutti i nodi hanno lo stesso grado
+  l'assortatività non è definita: la scheda mostra "non calcolabile" invece di un numero falso.
+
+## Rischi e decisioni (confronto con più IA)
+
+Ho chiesto un'analisi dei rischi a Claude, Gemini, Kimi, ChatGPT e Grok con lo stesso
+prompt (ruolo: critico), poi ho deciso io cosa accettare e cosa rifiutare.
+
+| Rischio o proposta | Decisione | Perché |
+|---|---|---|
+| Reti grandi troppo lente da analizzare | Accettata: 10 reti piccole, metriche calcolate una volta | Tutte le IA d'accordo |
+| Messa online all'ultimo giorno | Accettata: backend online lunedì, sito martedì | Il primo deploy fa sempre uscire problemi |
+| Login che espone password o token | Accettata: password solo come hash, chiave JWT solo sul server, account di prova | Dati personali |
+| Preferiti non isolati tra utenti | Accettata: test con due utenti, l'utente lo riconosce il server dal token | Sicurezza |
+| Metriche non definite (NaN) | Accettata: salvate come NULL, mostrate "non calcolabile" | Un numero falso inganna chi impara |
+| Confronto di una rete con se stessa | Errore 400 "Scegli due reti diverse" (non "nessuna differenza") | Più chiaro nel sito, facile da testare |
+| Disegnare il grafo della rete | Rifiutata per ora | Su reti reali diventa una "macchia"; meglio schede e barre |
+| Deploy mercoledì (proposta di Kimi) | Rifiutata | Mercoledì sera ho un altro impegno |
+| passlib + bcrypt per le password (proposta di Grok) | Rifiutata: uso `pwdlib[argon2]` | È la libreria del corso, più aggiornata |
+| Server gratuito che "si addormenta" | Accettata: aprire il sito 15 minuti prima, video di backup | Demo senza sorprese |
 
 ## Cosa NON fa
 

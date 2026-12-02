@@ -62,6 +62,7 @@ class ReteDB(Base):
     n_componenti: Mapped[int | None]
     quota_componente_gigante: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     clustering: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
+    clustering_casuale: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     assortativita: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     n_comunita: Mapped[int | None]
 

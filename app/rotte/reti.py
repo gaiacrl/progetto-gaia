@@ -2,9 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.confronto import frasi_confronto, metriche_confrontate
 from app.database import get_db
 from app.modelli import ReteDB, TagDB
-from app.schemi import ReteBreve, ReteDettaglio
+from app.schemi import Confronto, ReteBreve, ReteDettaglio
 
 router = APIRouter(prefix="/reti", tags=["reti"])
 
@@ -28,6 +29,24 @@ def elenco_reti(
     if tag is not None:
         query = query.where(ReteDB.tag.any(TagDB.nome == tag))
     return db.scalars(query).all()
+
+
+# login: no
+# Deve stare PRIMA di /{rete_id}: altrimenti "confronta" verrebbe letto come un id.
+@router.get("/confronta", response_model=Confronto)
+def confronta_reti(a: int, b: int, db: Session = Depends(get_db)):
+    """Confronta due reti: /reti/confronta?a=1&b=2"""
+    if a == b:
+        raise HTTPException(status_code=400, detail="Scegli due reti diverse")
+    rete_a, rete_b = db.get(ReteDB, a), db.get(ReteDB, b)
+    if rete_a is None or rete_b is None:
+        raise HTTPException(status_code=404, detail="Rete non trovata")
+    return Confronto(
+        a=ReteBreve.model_validate(rete_a),
+        b=ReteBreve.model_validate(rete_b),
+        metriche=metriche_confrontate(rete_a, rete_b),
+        frasi=frasi_confronto(rete_a, rete_b),
+    )
 
 
 # login: no
