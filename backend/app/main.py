@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.rotte import domini, preferiti, reti, tag
+from app.rotte import domini, preferiti, reti, tag, utenti
 
 app = FastAPI(title="Catalogo di Reti")
 
@@ -23,3 +23,4 @@ app.include_router(domini.router)
 app.include_router(tag.router)
 app.include_router(reti.router)
 app.include_router(preferiti.router)
+app.include_router(utenti.router)

@@ -35,5 +35,5 @@ pytest -q
 echo
 echo "Tutto pronto. Per avviare le API:"
 echo "   source .venv/bin/activate"
-echo "   fastapi dev app/main.py"
+echo "   fastapi dev main.py"
 echo "poi apri nel browser: http://localhost:8000/docs"

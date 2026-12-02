@@ -42,8 +42,3 @@ JOIN tag t ON (r.nome, t.nome) IN (
     ('netscience', 'co-autori'), ('netscience', 'scienza'),
     ('budapest_connectome', 'cervello')
 );
-
--- FINTO: utente di prova da usare finché non c'è il login.
--- La password non funziona: il valore non è un vero hash. Da togliere dopo il login.
-INSERT INTO utenti (email, nome, password_hash) VALUES
-    ('prova@esempio.it', 'Utente di prova', 'FINTO-nessuna-password');

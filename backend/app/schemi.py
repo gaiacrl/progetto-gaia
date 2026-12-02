@@ -1,7 +1,7 @@
 # Gli "stampi" Pydantic: decidono cosa esce dalle API, in formato JSON.
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class Stampo(BaseModel):
@@ -66,3 +66,29 @@ class Confronto(BaseModel):
 class PreferitoOut(Stampo):
     rete: ReteBreve
     salvato_il: datetime
+
+
+# --- Utenti e login ---
+
+class UtenteNuovo(BaseModel):
+    """Quello che arriva alla registrazione."""
+    email: EmailStr
+    nome: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=8)   # 422 se è più corta di 8 caratteri
+
+
+class UtenteOut(Stampo):
+    """Quello che esce: niente password, nemmeno l'impronta."""
+    id: int
+    email: str
+    nome: str
+
+
+class Credenziali(BaseModel):
+    email: str
+    password: str
+
+
+class Biglietto(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
