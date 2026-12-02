@@ -9,7 +9,9 @@ L'idea completa, riquadro per riquadro, è in [CANVAS.md](CANVAS.md).
 
 ## Avvio
 
-Nel terminale Ubuntu (anche su Windows con WSL), Mac o Linux.
+Il progetto ha due cartelle: `backend/` (FastAPI, database, script, test) e `frontend/` (Next.js).
+
+Per il backend, nel terminale Ubuntu (anche su Windows con WSL), Mac o Linux, **dalla cartella `backend/`**:
 
 **La prima volta, tutto in un comando:**
 
@@ -26,13 +28,13 @@ e dati iniziali e lancia i test.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env            # poi in .env scrivi una SECRET_KEY
 
 createdb catalogo_reti
 psql -d catalogo_reti -f db/schema.sql
 psql -d catalogo_reti -f db/seed.sql
 
-fastapi dev app/main.py         # poi apri http://localhost:8000/docs
+fastapi dev main.py         # poi apri http://localhost:8000/docs
 ```
 
 ## Importare le reti (metriche e spiegazioni)
@@ -89,12 +91,16 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 | `GET /reti?dominio_id=&tag=` | catalogo con filtri | no |
 | `GET /reti/confronta?a=&b=` | confronta due reti: valori affiancati, quale è più alto, differenze a parole (400 se è la stessa rete; 404 se una non esiste) | no |
 | `GET /reti/{rete_id}` | dettaglio di una rete (404 se non esiste) | no |
+| `POST /utenti` | registrazione (201; 409 se l'email c'è già; 422 se la password ha meno di 8 caratteri) | no |
+| `POST /login` | restituisce il biglietto (token JWT, valido 30 minuti); 401 se email o password sono sbagliate | no |
+| `GET /me` | chi sono (401 senza biglietto, o se è falso o scaduto) | sì |
 | `GET /preferiti` | i miei preferiti | sì |
 | `POST /reti/{rete_id}/preferito` | salva (201; 404 se la rete non esiste; 409 se già salvata) | sì |
 | `DELETE /reti/{rete_id}/preferito` | togli (204; 404 se non era salvata) | sì |
 
-Finché il login non c'è, le rotte riservate usano un utente di prova (`UTENTE_FINTO`
-in `app/finto.py`). Per trovare tutto ciò che va sostituito: `grep -rn FINTO app/`.
+Le rotte con "login: sì" vogliono l'intestazione `Authorization: Bearer <biglietto>`,
+che si ottiene da `POST /login`. Su `/docs` si usa il lucchetto **Authorize**.
+L'utente lo riconosce il server dal biglietto: nessuno può toccare i preferiti di un altro.
 
 ## Scelte
 
