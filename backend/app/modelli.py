@@ -2,7 +2,16 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import TIMESTAMP, Column, ForeignKey, Numeric, Table, Text, UniqueConstraint, func
+from sqlalchemy import (
+    TIMESTAMP,
+    Column,
+    ForeignKey,
+    Numeric,
+    Table,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base

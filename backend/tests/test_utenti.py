@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
@@ -53,13 +53,13 @@ def test_me_senza_biglietto_401(client):
 
 
 def test_biglietto_falso_401(client):
-    falso = jwt.encode({"sub": "1", "exp": datetime.now(timezone.utc) + timedelta(minutes=30)},
-                       "chiave-sbagliata", algorithm=ALGORITMO)
+    falso = jwt.encode({"sub": "1", "exp": datetime.now(UTC) + timedelta(minutes=30)},
+                       "una-chiave-sbagliata-ma-lunga-abbastanza-per-hs256", algorithm=ALGORITMO)
     assert client.get("/me", headers={"Authorization": f"Bearer {falso}"}).status_code == 401
 
 
 def test_biglietto_scaduto_401(client, entra):
     entra()  # crea l'utente 1
-    scaduto = jwt.encode({"sub": "1", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+    scaduto = jwt.encode({"sub": "1", "exp": datetime.now(UTC) - timedelta(minutes=1)},
                          SECRET_KEY, algorithm=ALGORITMO)
     assert client.get("/me", headers={"Authorization": f"Bearer {scaduto}"}).status_code == 401

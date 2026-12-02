@@ -1,7 +1,7 @@
 # Tutto quello che tocca password e biglietti (token JWT) sta qui, come nel Giorno 10.
 # Nel resto del progetto nessun file legge una password o firma un biglietto.
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from dotenv import load_dotenv
@@ -36,7 +36,7 @@ def password_giusta(password: str, impronta: str) -> bool:
 # --- Il biglietto: dice "sono l'utente con questo id", firmato con SECRET_KEY ---
 
 def crea_biglietto(utente_id: int) -> str:
-    scadenza = datetime.now(timezone.utc) + DURATA_BIGLIETTO
+    scadenza = datetime.now(UTC) + DURATA_BIGLIETTO
     dati = {"sub": str(utente_id), "exp": scadenza}
     return jwt.encode(dati, SECRET_KEY, algorithm=ALGORITMO)
 

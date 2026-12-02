@@ -10,7 +10,7 @@ import csv
 import io
 import urllib.request
 import zipfile
-from datetime import datetime
+from datetime import UTC, datetime
 
 import networkx as nx
 from sqlalchemy import select
@@ -22,45 +22,45 @@ from scripts.metriche import calcola_metriche, genera_spiegazione
 # Il catalogo. "versione" è il nome del file su Netzschleuder: di solito uguale
 # al nome della rete, ma alcune voci contengono più reti (es. il connettoma).
 RETI = [
-    dict(nome="diseasome", versione="diseasome", titolo="Malattie e geni",
-         dominio="biologia", tag=["malattie", "geni", "bipartita"], bipartita=True,
-         descrizione="Malattie genetiche e geni umani: una malattia è collegata a un gene se "
-                     "mutazioni di quel gene sono associate alla malattia."),
-    dict(nome="collins_yeast", versione="collins_yeast", titolo="Proteine del lievito",
-         dominio="biologia", tag=["proteine", "lievito"],
-         descrizione="Interazioni tra proteine nel lievito di birra: due proteine sono collegate "
-                     "se lavorano insieme nella cellula."),
-    dict(nome="budapest_connectome", versione="all_20k", titolo="Connettoma umano",
-         dominio="neuroscienze", tag=["cervello"],
-         descrizione="Regioni del cervello umano: due regioni sono collegate se le unisce un fascio "
-                     "di fibre nervose. Rete di consenso costruita dalle risonanze di 477 adulti sani."),
-    dict(nome="celegansneural", versione="celegansneural", titolo="Neuroni del verme C. elegans",
-         dominio="neuroscienze", tag=["neuroni"],
-         descrizione="Il sistema nervoso del verme C. elegans, uno dei primi mappati per intero: "
-                     "due neuroni sono collegati se c'è una connessione nervosa tra loro."),
-    dict(nome="netscience", versione="netscience", titolo="Collaborazioni in network science",
-         dominio="collaborazioni", tag=["co-autori", "scienza"],
-         descrizione="Scienziati che studiano le reti: due persone sono collegate se hanno firmato "
-                     "almeno un articolo insieme."),
-    dict(nome="jazz_collab", versione="jazz_collab", titolo="Collaborazioni nel jazz",
-         dominio="collaborazioni", tag=["musica"],
-         descrizione="Gruppi jazz: due gruppi sono collegati se hanno avuto almeno un musicista in comune."),
-    dict(nome="karate", versione="77", titolo="Club di karate",
-         dominio="sociali", tag=["amicizie"],
-         descrizione="I 34 membri di un club di karate universitario, collegati se si frequentavano "
-                     "anche fuori dal club. Durante lo studio il club si divise in due."),
-    dict(nome="dolphins", versione="dolphins", titolo="Delfini",
-         dominio="sociali", tag=["animali"],
-         descrizione="Un gruppo di delfini in Nuova Zelanda: due delfini sono collegati se venivano "
-                     "visti insieme più spesso di quanto succederebbe per caso."),
-    dict(nome="lesmis", versione="lesmis", titolo="Personaggi dei Miserabili",
-         dominio="sociali", tag=["letteratura"],
-         descrizione="I personaggi del romanzo di Victor Hugo: due personaggi sono collegati se "
-                     "compaiono nello stesso capitolo."),
-    dict(nome="football", versione="football", titolo="Football universitario",
-         dominio="sociali", tag=["sport"],
-         descrizione="Le squadre di football americano universitario nella stagione 2000: due squadre "
-                     "sono collegate se hanno giocato una contro l'altra."),
+    {"nome": "diseasome", "versione": "diseasome", "titolo": "Malattie e geni",
+         "dominio": "biologia", "tag": ["malattie", "geni", "bipartita"], "bipartita": True,
+         "descrizione": "Malattie genetiche e geni umani: una malattia è collegata a un gene se "
+                     "mutazioni di quel gene sono associate alla malattia."},
+    {"nome": "collins_yeast", "versione": "collins_yeast", "titolo": "Proteine del lievito",
+         "dominio": "biologia", "tag": ["proteine", "lievito"],
+         "descrizione": "Interazioni tra proteine nel lievito di birra: due proteine sono collegate "
+                     "se lavorano insieme nella cellula."},
+    {"nome": "budapest_connectome", "versione": "all_20k", "titolo": "Connettoma umano",
+         "dominio": "neuroscienze", "tag": ["cervello"],
+         "descrizione": "Regioni del cervello umano: due regioni sono collegate se le unisce un fascio "
+                     "di fibre nervose. Rete di consenso costruita dalle risonanze di 477 adulti sani."},
+    {"nome": "celegansneural", "versione": "celegansneural", "titolo": "Neuroni del verme C. elegans",
+         "dominio": "neuroscienze", "tag": ["neuroni"],
+         "descrizione": "Il sistema nervoso del verme C. elegans, uno dei primi mappati per intero: "
+                     "due neuroni sono collegati se c'è una connessione nervosa tra loro."},
+    {"nome": "netscience", "versione": "netscience", "titolo": "Collaborazioni in network science",
+         "dominio": "collaborazioni", "tag": ["co-autori", "scienza"],
+         "descrizione": "Scienziati che studiano le reti: due persone sono collegate se hanno firmato "
+                     "almeno un articolo insieme."},
+    {"nome": "jazz_collab", "versione": "jazz_collab", "titolo": "Collaborazioni nel jazz",
+         "dominio": "collaborazioni", "tag": ["musica"],
+         "descrizione": "Gruppi jazz: due gruppi sono collegati se hanno avuto almeno un musicista in comune."},
+    {"nome": "karate", "versione": "77", "titolo": "Club di karate",
+         "dominio": "sociali", "tag": ["amicizie"],
+         "descrizione": "I 34 membri di un club di karate universitario, collegati se si frequentavano "
+                     "anche fuori dal club. Durante lo studio il club si divise in due."},
+    {"nome": "dolphins", "versione": "dolphins", "titolo": "Delfini",
+         "dominio": "sociali", "tag": ["animali"],
+         "descrizione": "Un gruppo di delfini in Nuova Zelanda: due delfini sono collegati se venivano "
+                     "visti insieme più spesso di quanto succederebbe per caso."},
+    {"nome": "lesmis", "versione": "lesmis", "titolo": "Personaggi dei Miserabili",
+         "dominio": "sociali", "tag": ["letteratura"],
+         "descrizione": "I personaggi del romanzo di Victor Hugo: due personaggi sono collegati se "
+                     "compaiono nello stesso capitolo."},
+    {"nome": "football", "versione": "football", "titolo": "Football universitario",
+     "dominio": "sociali", "tag": ["sport"],
+     "descrizione": "Le squadre di football americano universitario nella stagione 2000: due squadre "
+                    "sono collegate se hanno giocato una contro l'altra."},
 ]
 
 URL_FILE = "https://networks.skewed.de/net/{nome}/files/{versione}.csv.zip"
@@ -118,7 +118,7 @@ def importa(voce: dict, db) -> None:
     try:
         g = scarica_grafo(voce["nome"], voce["versione"])
         metriche = calcola_metriche(g)
-    except Exception as errore:
+    except Exception as errore:  # noqa: BLE001 - qualsiasi errore su una rete: la segno e passo alla prossima
         rete.stato = "errore"
         db.commit()
         print(f"  ERRORE: {errore}")
@@ -129,7 +129,7 @@ def importa(voce: dict, db) -> None:
     rete.spiegazione = genera_spiegazione(
         metriche, bipartita=voce.get("bipartita", False), dominio=voce["dominio"])
     rete.stato = "importata"
-    rete.importata_il = datetime.now()
+    rete.importata_il = datetime.now(UTC)
     db.commit()
     print(f"  ok: {metriche['n_nodi']} nodi, {metriche['n_archi']} collegamenti, "
           f"clustering {metriche['clustering']}, {metriche['n_comunita']} comunità")

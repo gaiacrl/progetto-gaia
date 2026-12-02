@@ -1,0 +1,7 @@
+# Impostazioni di Ruff (il controllore del Python, Giorno 18).
+target-version = "py312"   # la stessa versione di Python del controllo su GitHub
+
+[lint.flake8-bugbear]
+# In FastAPI "db: Session = Depends(get_db)" è il modo giusto di scrivere:
+# diciamo a Ruff che Depends, Query e Header si possono usare nei valori predefiniti.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]

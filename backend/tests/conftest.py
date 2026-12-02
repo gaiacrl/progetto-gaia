@@ -15,13 +15,13 @@ os.environ["DATABASE_URL"] = URL_TEST.render_as_string(hide_password=False)
 os.environ.setdefault("SECRET_KEY", "solo-per-i-test")
 
 # Queste import stanno qui sotto apposta: prima va impostato DATABASE_URL (righe sopra),
-# altrimenti l'app si collegherebbe al database vero. "noqa: E402" lo dice a ruff.
-import psycopg  # noqa: E402
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+# altrimenti l'app si collegherebbe al database vero.
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
 
-from app.database import engine  # noqa: E402
-from app.main import app  # noqa: E402
+from app.database import engine
+from app.main import app
 
 CARTELLA_DB = Path(__file__).parent.parent / "db"
 
