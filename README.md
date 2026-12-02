@@ -152,13 +152,12 @@ prompt (ruolo: critico), poi ho deciso io cosa accettare e cosa rifiutare.
 | Rischio o proposta | Decisione | Perché |
 |---|---|---|
 | Reti grandi troppo lente da analizzare | Accettata: 10 reti piccole, metriche calcolate una volta | Tutte le IA d'accordo |
-| Messa online all'ultimo giorno | Accettata: backend online lunedì, sito martedì | Il primo deploy fa sempre uscire problemi |
+| Messa online all'ultimo momento | Accettata: prima online il backend, poi il sito, con margine prima della demo | Il primo deploy fa sempre uscire problemi |
 | Login che espone password o token | Accettata: password solo come hash, chiave JWT solo sul server, account di prova | Dati personali |
 | Preferiti non isolati tra utenti | Accettata: test con due utenti, l'utente lo riconosce il server dal token | Sicurezza |
 | Metriche non definite (NaN) | Accettata: salvate come NULL, mostrate "non calcolabile" | Un numero falso inganna chi impara |
 | Confronto di una rete con se stessa | Errore 400 "Scegli due reti diverse" (non "nessuna differenza") | Più chiaro nel sito, facile da testare |
 | Disegnare il grafo della rete | Rifiutata per ora | Su reti reali diventa una "macchia"; meglio schede e barre |
-| Deploy mercoledì (proposta di Kimi) | Rifiutata | Mercoledì sera ho un altro impegno |
 | passlib + bcrypt per le password (proposta di Grok) | Rifiutata: uso `pwdlib[argon2]` | È la libreria del corso, più aggiornata |
 | Server gratuito che "si addormenta" | Accettata: aprire il sito 15 minuti prima, video di backup | Demo senza sorprese |
 
