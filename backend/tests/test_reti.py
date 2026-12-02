@@ -1,6 +1,6 @@
 def test_elenco_domini(client):
     nomi = [d["nome"] for d in client.get("/domini").json()]
-    assert nomi == ["biologia", "collaborazioni", "neuroscienze"]
+    assert nomi == ["biologia", "collaborazioni", "neuroscienze", "sociali"]
 
 
 def test_catalogo_completo(client):
@@ -18,6 +18,13 @@ def test_filtro_per_dominio(client):
 def test_filtro_per_tag(client):
     reti = client.get("/reti", params={"tag": "proteine"}).json()
     assert [r["nome"] for r in reti] == ["collins_yeast"]
+
+
+def test_filtro_senza_risultati(client):
+    # Un filtro che non trova niente restituisce una lista vuota, non un errore
+    risposta = client.get("/reti", params={"tag": "inesistente"})
+    assert risposta.status_code == 200
+    assert risposta.json() == []
 
 
 def test_dettaglio_rete(client):

@@ -11,7 +11,11 @@ load_dotenv()
 URL_PRINCIPALE = make_url(os.getenv("DATABASE_URL", "postgresql+psycopg:///catalogo_reti"))
 URL_TEST = URL_PRINCIPALE.set(database=URL_PRINCIPALE.database + "_test")
 os.environ["DATABASE_URL"] = URL_TEST.render_as_string(hide_password=False)
+# Se nel .env manca SECRET_KEY (per esempio sul computer della CI), ne usiamo una di prova
+os.environ.setdefault("SECRET_KEY", "solo-per-i-test")
 
+# Queste import stanno qui sotto apposta: prima va impostato DATABASE_URL (righe sopra),
+# altrimenti l'app si collegherebbe al database vero.
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -53,3 +57,17 @@ def client():
 
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def entra(client):
+    """Registra un utente di prova e fa il login.
+
+    Restituisce le intestazioni da mandare con le richieste che chiedono il login:
+        client.get("/preferiti", headers=entra())
+    """
+    def _entra(email="gaia@esempio.it", password="password-di-prova"):
+        client.post("/utenti", json={"email": email, "nome": "Prova", "password": password})
+        risposta = client.post("/login", json={"email": email, "password": password})
+        return {"Authorization": f"Bearer {risposta.json()['access_token']}"}
+    return _entra

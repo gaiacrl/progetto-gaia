@@ -2,7 +2,16 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import TIMESTAMP, Column, ForeignKey, Numeric, Table, Text, UniqueConstraint, func
+from sqlalchemy import (
+    TIMESTAMP,
+    Column,
+    ForeignKey,
+    Numeric,
+    Table,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -62,6 +71,7 @@ class ReteDB(Base):
     n_componenti: Mapped[int | None]
     quota_componente_gigante: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     clustering: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
+    clustering_casuale: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     assortativita: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     n_comunita: Mapped[int | None]
 

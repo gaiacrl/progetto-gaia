@@ -8,7 +8,8 @@ SET client_encoding = 'UTF8';
 INSERT INTO domini (nome, descrizione) VALUES
     ('biologia',       'Reti di geni, proteine e malattie: come sono collegati i pezzi di un organismo.'),
     ('collaborazioni', 'Reti di persone che lavorano insieme, ad esempio scienziati che firmano articoli insieme.'),
-    ('neuroscienze',   'Reti del cervello: regioni cerebrali collegate da fasci di fibre nervose.');
+    ('neuroscienze',   'Reti del cervello e dei neuroni: regioni o cellule nervose collegate tra loro.'),
+    ('sociali',        'Reti di persone, animali o personaggi e delle loro relazioni: amicizie, incontri, partite.');
 
 INSERT INTO tag (nome) VALUES
     ('malattie'), ('geni'), ('proteine'), ('lievito'),
@@ -41,8 +42,3 @@ JOIN tag t ON (r.nome, t.nome) IN (
     ('netscience', 'co-autori'), ('netscience', 'scienza'),
     ('budapest_connectome', 'cervello')
 );
-
--- FINTO: utente di prova da usare finché non c'è il login.
--- La password non funziona: il valore non è un vero hash. Da togliere dopo il login.
-INSERT INTO utenti (email, nome, password_hash) VALUES
-    ('prova@esempio.it', 'Utente di prova', 'FINTO-nessuna-password');

@@ -52,6 +52,9 @@ CREATE TABLE reti (
     n_componenti            INTEGER CHECK (n_componenti >= 1),
     quota_componente_gigante NUMERIC(4, 3) CHECK (quota_componente_gigante BETWEEN 0 AND 1),
     clustering              NUMERIC(4, 3) CHECK (clustering BETWEEN 0 AND 1),
+    -- clustering atteso in una rete casuale con gli stessi gradi (Newman, eq. 8.24):
+    -- il termine di paragone per dire se il clustering è "alto" o "basso"
+    clustering_casuale      NUMERIC(4, 3) CHECK (clustering_casuale BETWEEN 0 AND 1),
     assortativita           NUMERIC(4, 3) CHECK (assortativita BETWEEN -1 AND 1),
     n_comunita              INTEGER CHECK (n_comunita >= 1),
 
@@ -69,6 +72,12 @@ CREATE TABLE reti_tag (
     tag_id          INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
     PRIMARY KEY (rete_id, tag_id)
 );
+
+-- Indici sulle colonne usate dai filtri del catalogo: le ricerche per dominio
+-- e per tag restano veloci anche con molte reti.
+-- (reti_tag per rete_id è già coperta dalla chiave primaria.)
+CREATE INDEX reti_dominio_id_idx ON reti (dominio_id);
+CREATE INDEX reti_tag_tag_id_idx ON reti_tag (tag_id);
 
 -- Un utente salva una rete: ha un "chi" e un "quando", quindi è un'entità.
 -- Utenti e reti sono in relazione molti a molti attraverso questa tabella.

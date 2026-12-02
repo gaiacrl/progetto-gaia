@@ -2,5 +2,9 @@ fastapi[standard]
 sqlalchemy>=2.0
 psycopg[binary]>=3.1
 python-dotenv
+pwdlib[argon2]
+pyjwt
+networkx>=3.0
+numpy
 pytest
 httpx
