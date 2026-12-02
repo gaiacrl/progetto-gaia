@@ -15,17 +15,24 @@ def _metti_metriche(nome, **valori):
 
 
 def test_confronto_tra_due_reti(client):
-    _metti_metriche("netscience", n_nodi=1589, clustering=0.8, n_comunita=400)
-    _metti_metriche("diseasome", n_nodi=1419, clustering=0.0, n_comunita=50)
+    # netscience: clustering 0,69 contro 0,01 atteso (69 volte il caso), 6 passi, comunità nette
+    _metti_metriche("netscience", n_nodi=1589, clustering=0.69, clustering_casuale=0.01,
+                    distanza_media=6.0, modularita=0.95)
+    # diseasome: 2 volte il caso, 3 passi, comunità meno nette
+    _metti_metriche("diseasome", n_nodi=1419, clustering=0.2, clustering_casuale=0.1,
+                    distanza_media=3.0, modularita=0.5)
     a, b = _id_di(client, "netscience"), _id_di(client, "diseasome")
 
     risposta = client.get("/reti/confronta", params={"a": a, "b": b})
     assert risposta.status_code == 200
     dati = risposta.json()
 
-    clustering = next(m for m in dati["metriche"] if m["nome"] == "clustering")
-    assert clustering["piu_alta"] == "a"
-    assert any("gruppi più chiusi" in f for f in dati["frasi"])
+    rapporto = next(m for m in dati["metriche"] if m["nome"] == "clustering_rispetto_al_caso")
+    assert rapporto["a"] == 69 and rapporto["b"] == 2 and rapporto["piu_alta"] == "a"
+    frasi = " ".join(dati["frasi"])
+    assert "gruppi chiusi" in frasi      # il clustering, rispetto al caso
+    assert "passi" in frasi              # la distanza media
+    assert "modularità" in frasi         # le comunità
 
 
 def test_metriche_mancanti_niente_frasi(client):

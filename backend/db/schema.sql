@@ -57,6 +57,10 @@ CREATE TABLE reti (
     clustering_casuale      NUMERIC(4, 3) CHECK (clustering_casuale BETWEEN 0 AND 1),
     assortativita           NUMERIC(4, 3) CHECK (assortativita BETWEEN -1 AND 1),
     n_comunita              INTEGER CHECK (n_comunita >= 1),
+    -- metriche che NON dipendono dalla dimensione della rete: si possono confrontare tra reti
+    densita                 NUMERIC(7, 6) CHECK (densita BETWEEN 0 AND 1),        -- collegamenti presenti / possibili
+    modularita              NUMERIC(4, 3) CHECK (modularita BETWEEN -1 AND 1),    -- quanto sono nette le comunità
+    distanza_media          NUMERIC(6, 2) CHECK (distanza_media >= 0),            -- passi medi tra due nodi
 
     spiegazione             TEXT,          -- cosa significano i numeri, in parole semplici
     importata_il            TIMESTAMP,

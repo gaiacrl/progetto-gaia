@@ -74,6 +74,9 @@ class ReteDB(Base):
     clustering_casuale: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     assortativita: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     n_comunita: Mapped[int | None]
+    densita: Mapped[Decimal | None] = mapped_column(Numeric(7, 6))
+    modularita: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
+    distanza_media: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
 
     spiegazione: Mapped[str | None] = mapped_column(Text)
     importata_il: Mapped[datetime | None] = mapped_column(TIMESTAMP)
