@@ -1,6 +1,7 @@
 # I calcoli sulle reti con networkx e le spiegazioni in parole semplici.
 # Qui non c'è né internet né database: entra un grafo, escono numeri e frasi.
 import math
+import random
 import warnings
 
 import networkx as nx
@@ -53,6 +54,9 @@ def calcola_metriche(g: nx.Graph) -> dict:
         "clustering_casuale": None,
         "assortativita": None,
         "n_comunita": None,
+        "densita": None,
+        "modularita": None,
+        "distanza_media": None,
     }
     # Caso limite: senza almeno 2 nodi e 1 collegamento le altre metriche non hanno senso
     if n < 2 or m == 0:
@@ -61,6 +65,12 @@ def calcola_metriche(g: nx.Graph) -> dict:
     componenti = list(nx.connected_components(g))
     metriche["n_componenti"] = len(componenti)
     metriche["quota_componente_gigante"] = _arrotonda(max(len(c) for c in componenti) / n)
+    # La componente principale (il pezzo più grande): comunità e distanze si misurano qui,
+    # altrimenti ogni pezzetto isolato conterebbe come una "comunità" a sé.
+    gigante = g.subgraph(max(componenti, key=len)).copy()
+
+    # Densità: collegamenti presenti su tutti quelli possibili. Non dipende dalla dimensione.
+    metriche["densita"] = _arrotonda(nx.density(g), 6)
 
     # Clustering come nel Newman (eq. 7.41): quota di "terne" di nodi che si chiudono in triangolo.
     # È la definizione dei valori della sua Tabella 8.1, quindi i numeri sono confrontabili col libro.
@@ -75,9 +85,35 @@ def calcola_metriche(g: nx.Graph) -> dict:
         except (ValueError, ZeroDivisionError):
             metriche["assortativita"] = None
 
-    comunita = nx.community.louvain_communities(g, seed=SEME)
+    # Comunità (metodo di Louvain) e modularità: da 0 (nessuna divisione) a circa 1
+    # (comunità nettissime). Newman, cap. 7: è la misura standard di quanto è "divisa" una rete.
+    comunita = nx.community.louvain_communities(gigante, seed=SEME)
     metriche["n_comunita"] = len(comunita)
+    metriche["modularita"] = _arrotonda(nx.community.modularity(gigante, comunita))
+
+    # Distanza media: quanti passi servono, in media, per andare da un nodo a un altro
+    # (i "gradi di separazione" del mondo piccolo, Newman cap. 8).
+    metriche["distanza_media"] = _arrotonda(distanza_media(gigante), 2)
     return metriche
+
+
+def distanza_media(g: nx.Graph, campione: int = 300) -> float | None:
+    """Media dei cammini più brevi tra coppie di nodi di una rete connessa.
+
+    Con più di `campione` nodi partiamo da `campione` nodi scelti a caso (sempre gli stessi,
+    grazie al SEME): il risultato è quasi identico e il calcolo resta veloce anche sulle reti grandi.
+    """
+    nodi = list(g)
+    if len(nodi) < 2:
+        return None
+    if len(nodi) > campione:
+        nodi = random.Random(SEME).sample(nodi, campione)
+    totale = coppie = 0
+    for partenza in nodi:
+        lunghezze = nx.single_source_shortest_path_length(g, partenza)
+        totale += sum(lunghezze.values())
+        coppie += len(lunghezze) - 1  # tutti tranne il nodo di partenza
+    return totale / coppie if coppie else None
 
 
 def genera_spiegazione(m: dict, bipartita: bool = False, dominio: str | None = None) -> str:
@@ -97,6 +133,11 @@ def genera_spiegazione(m: dict, bipartita: bool = False, dominio: str | None = N
     elif m["n_componenti"]:
         frasi.append(f"Si divide in {m['n_componenti']} pezzi separati; il più grande contiene "
                      f"il {_it(m['quota_componente_gigante'] * 100, 0)}% dei nodi.")
+
+    dens = m.get("densita")
+    if dens is not None:
+        frasi.append(f"Ha il {_it(dens * 100, 2)}% dei collegamenti possibili: "
+                     + ("è una rete fitta." if dens >= 0.1 else "come quasi tutte le reti reali, è molto rada."))
 
     # --- Clustering, confrontato con il caso (Newman §8.6) ---
     c, cc = m["clustering"], m["clustering_casuale"]
@@ -143,10 +184,29 @@ def genera_spiegazione(m: dict, bipartita: bool = False, dominio: str | None = N
             testo = f"Assortatività {_it(r, 2)}: non c'è una tendenza chiara su chi si lega a chi."
         frasi.append(testo)
 
-    if m["n_comunita"]:
-        frasi.append(f"Si divide in {m['n_comunita']} comunità: gruppi di nodi più collegati "
-                     f"al loro interno che con il resto della rete.")
+    # --- Distanza media: il "mondo piccolo" (Newman cap. 8) ---
+    d = m.get("distanza_media")
+    if d is not None:
+        testo = (f"Per andare da un nodo a un altro servono in media {_it(d, 1)} passi")
+        if d <= 6:
+            testo += (": è un \"mondo piccolo\", in cui anche nodi lontani sono collegati "
+                      "da pochi intermediari.")
+        else:
+            testo += ": i nodi sono piuttosto lontani tra loro, la rete è \"allungata\"."
+        frasi.append(testo)
+
+    # --- Comunità e modularità (Newman cap. 7) ---
+    q, k = m.get("modularita"), m["n_comunita"]
+    if q is not None and k:
+        if q >= 0.6:
+            giudizio = "molto nette: dentro ogni gruppo ci sono tanti collegamenti, tra un gruppo e l'altro pochi"
+        elif q >= 0.3:
+            giudizio = "riconoscibili, ma con parecchi collegamenti tra un gruppo e l'altro"
+        else:
+            giudizio = "poco marcate: la rete è abbastanza mescolata"
+        frasi.append(f"Si divide in {k} comunità, {giudizio} (modularità {_it(q, 2)}, su una scala da 0 a 1).")
 
     if dominio:
-        frasi.append(f"Termini di paragone: {FONTE}, §8.6 (clustering) e §8.7 (assortatività).")
+        frasi.append(f"Termini di paragone: {FONTE}, cap. 7 (modularità), §8.2 (distanze), "
+                     f"§8.6 (clustering) e §8.7 (assortatività).")
     return "\n\n".join(frasi)

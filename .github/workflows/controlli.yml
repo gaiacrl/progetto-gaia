@@ -20,3 +20,19 @@ jobs:
           python-version: "3.12"
       - run: pip install ruff
       - run: ruff check .
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend   # la cartella del sito
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci             # installa le librerie esattamente come in package-lock.json
+      - run: npx eslint .       # il codice è scritto bene?
+      - run: npm run build      # il sito si costruisce come su Vercel?

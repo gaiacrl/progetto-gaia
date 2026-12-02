@@ -56,3 +56,23 @@ def test_assortativita_letta_secondo_il_tipo_di_rete():
     assert "insolito per una rete sociale" in genera_spiegazione(m, dominio="sociali")
     assert "tipico delle reti biologiche" in genera_spiegazione(m, dominio="biologia")
     assert "Newman" in genera_spiegazione(m, dominio="biologia")   # la fonte è citata
+
+
+def test_distanza_media():
+    # 0 - 1 - 2: le distanze sono 1, 2 (da 0), 1, 1 (da 1), 2, 1 (da 2) -> 8 / 6 = 1,33
+    from scripts.metriche import distanza_media
+    assert abs(distanza_media(nx.path_graph(3)) - 8 / 6) < 1e-9
+
+
+def test_densita_rete_completa():
+    # Tutti collegati con tutti: il 100% dei collegamenti possibili
+    assert calcola_metriche(nx.complete_graph(5))["densita"] == 1
+
+
+def test_modularita_due_gruppi_separati():
+    # Due gruppi da 5 tutti collegati tra loro, uniti da un solo ponte: comunità nettissime
+    g = nx.barbell_graph(5, 0)
+    m = calcola_metriche(g)
+    assert m["n_comunita"] == 2
+    assert m["modularita"] > 0.4
+    assert "modularità" in genera_spiegazione(m)

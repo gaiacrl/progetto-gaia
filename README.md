@@ -37,6 +37,19 @@ psql -d catalogo_reti -f db/seed.sql
 fastapi dev main.py         # poi apri http://localhost:8000/docs
 ```
 
+**Il sito**, in un secondo terminale (con il backend acceso), **dalla cartella `frontend/`**:
+
+```bash
+npm install                 # solo la prima volta
+npm run dev                 # poi apri http://localhost:3000
+```
+
+Il sito chiede i dati all'API su `http://localhost:8000`. Per usarne un'altra (per esempio
+quella online) si imposta la variabile `NEXT_PUBLIC_API_URL`.
+
+Prima di caricare modifiche: `npx eslint .` (codice scritto bene) e `npm run build`
+(il sito si costruisce come online).
+
 ## Importare le reti (metriche e spiegazioni)
 
 ```bash
@@ -60,6 +73,16 @@ di M. Newman, *Networks: An Introduction* (Oxford University Press, 2010):
   sarebbe un paragone sbagliato quando ci sono hub: il caso da solo crea già molti triangoli;
 - **assortatività** (§8.7): le reti sociali tendono ad averla positiva, quelle biologiche e
   tecnologiche negativa; la spiegazione dice se la rete si comporta come il suo tipo.
+- **densità**: la quota di collegamenti presenti su tutti quelli possibili. Le reti reali
+  sono quasi sempre rade;
+- **distanza media** (§8.2): quanti passi servono in media per andare da un nodo a un altro,
+  calcolata nel pezzo principale della rete. Pochi passi = "mondo piccolo";
+- **comunità e modularità** (cap. 7): i gruppi si trovano con il metodo di Louvain, sempre
+  nel pezzo principale; la modularità (da 0 a 1) dice quanto sono netti.
+
+Nel confronto tra due reti vengono prima le metriche che **non dipendono dalla dimensione**
+(clustering rispetto al caso, distanza media, modularità, assortatività), così si possono
+confrontare anche una rete di 34 nodi e una di 1.500. La dimensione viene per ultima.
 
 ## Test
 
@@ -115,6 +138,9 @@ L'utente lo riconosce il server dal biglietto: nessuno può toccare i preferiti 
 - **Catalogo pubblico, preferiti riservati**: chiunque può esplorare, il login serve per salvare.
 - **Indici sulle colonne dei filtri** (`reti.dominio_id`, `reti_tag.tag_id`): i filtri del
   catalogo restano veloci anche con molte reti.
+- **Comunità e distanze sul pezzo principale.** Una rete spezzata in tanti pezzi
+  (netscience ne ha centinaia) avrebbe centinaia di "comunità" fatte da un nodo o due:
+  un numero vero ma che non dice niente.
 - **Metriche non calcolabili = vuote (NULL), mai 0.** Se tutti i nodi hanno lo stesso grado
   l'assortatività non è definita: la scheda mostra "non calcolabile" invece di un numero falso.
 
@@ -126,17 +152,22 @@ prompt (ruolo: critico), poi ho deciso io cosa accettare e cosa rifiutare.
 | Rischio o proposta | Decisione | Perché |
 |---|---|---|
 | Reti grandi troppo lente da analizzare | Accettata: 10 reti piccole, metriche calcolate una volta | Tutte le IA d'accordo |
-| Messa online all'ultimo giorno | Accettata: backend online lunedì, sito martedì | Il primo deploy fa sempre uscire problemi |
+| Messa online all'ultimo momento | Accettata: prima online il backend, poi il sito, con margine prima della demo | Il primo deploy fa sempre uscire problemi |
 | Login che espone password o token | Accettata: password solo come hash, chiave JWT solo sul server, account di prova | Dati personali |
 | Preferiti non isolati tra utenti | Accettata: test con due utenti, l'utente lo riconosce il server dal token | Sicurezza |
 | Metriche non definite (NaN) | Accettata: salvate come NULL, mostrate "non calcolabile" | Un numero falso inganna chi impara |
 | Confronto di una rete con se stessa | Errore 400 "Scegli due reti diverse" (non "nessuna differenza") | Più chiaro nel sito, facile da testare |
 | Disegnare il grafo della rete | Rifiutata per ora | Su reti reali diventa una "macchia"; meglio schede e barre |
-| Deploy mercoledì (proposta di Kimi) | Rifiutata | Mercoledì sera ho un altro impegno |
 | passlib + bcrypt per le password (proposta di Grok) | Rifiutata: uso `pwdlib[argon2]` | È la libreria del corso, più aggiornata |
 | Server gratuito che "si addormenta" | Accettata: aprire il sito 15 minuti prima, video di backup | Demo senza sorprese |
 
-## Cosa NON fa
+## Cosa non fa (ancora)
 
-Caricare reti proprie, calcolare metriche dal vivo, disegnare il grafo interattivo,
-commenti e funzioni social, chatbot.
+Per ora il catalogo mostra solo le 10 reti già analizzate. Ho intenzione di aggiungere:
+
+- **caricare reti proprie**: chi usa il sito inserisce i suoi nodi e collegamenti e ottiene
+  la stessa scheda con metriche e spiegazioni;
+- **calcolare le metriche dal vivo**, per le reti caricate dagli utenti;
+- **disegnare il grafo interattivo**, almeno per le reti piccole, dove si legge bene.
+
+Non sono previsti commenti, funzioni social o un chatbot.

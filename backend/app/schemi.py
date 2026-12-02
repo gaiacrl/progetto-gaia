@@ -43,6 +43,9 @@ class ReteDettaglio(ReteBreve):
     clustering_casuale: float | None
     assortativita: float | None
     n_comunita: int | None
+    densita: float | None
+    modularita: float | None
+    distanza_media: float | None
     spiegazione: str | None
     importata_il: datetime | None
 
