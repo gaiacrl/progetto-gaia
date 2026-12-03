@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Catalogo di Reti",
-  description: "Reti reali spiegate in parole semplici, per chi inizia la network science.",
+  description:
+    "Un catalogo di reti reali con alcune metriche spiegate: clustering, distanza media, comunità, assortatività e densità.",
 };
 
 // Il layout avvolge tutte le pagine: l'intestazione in alto, la pagina sotto.
