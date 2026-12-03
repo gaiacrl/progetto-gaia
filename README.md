@@ -7,6 +7,15 @@ Stack: PostgreSQL · FastAPI + SQLAlchemy · networkx · Next.js + React + Tailw
 
 L'idea completa, riquadro per riquadro, è in [CANVAS.md](CANVAS.md).
 
+## Online
+
+- **Sito:** https://catalogo-reti.vercel.app
+- **API:** https://catalogo-reti-api.vercel.app (documentazione su [/docs](https://catalogo-reti-api.vercel.app/docs))
+- **Database:** PostgreSQL su Neon (Francoforte)
+
+Sito e API sono due progetti Vercel dallo stesso repository (Root Directory `frontend` e `backend`).
+Ogni merge su `main` li rimette online da soli.
+
 ## Avvio
 
 Il progetto ha due cartelle: `backend/` (FastAPI, database, script, test) e `frontend/` (Next.js).
