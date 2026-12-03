@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,10 +7,13 @@ from app.rotte import domini, preferiti, reti, tag, utenti
 
 app = FastAPI(title="Catalogo di Reti")
 
-# Permette al frontend Next.js (che gira su localhost:3000) di chiamare le API
+# Gli indirizzi del sito che possono chiamare le API (CORS), separati da virgole.
+# In locale basta il valore predefinito; online, su Vercel, si aggiunge l'indirizzo del sito.
+ORIGINI = os.getenv("ORIGINI_CONSENTITE", "http://localhost:3000").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ORIGINI,
     allow_methods=["*"],
     allow_headers=["*"],
 )
