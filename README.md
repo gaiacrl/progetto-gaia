@@ -180,3 +180,15 @@ Per ora il catalogo mostra solo le 10 reti già analizzate. Ho intenzione di agg
 - **disegnare il grafo interattivo**, almeno per le reti piccole, dove si legge bene.
 
 Non sono previsti commenti, funzioni social o un chatbot.
+
+## Fonti
+
+- **Dati delle reti:** [Netzschleuder](https://networks.skewed.de), il catalogo di reti di Tiago Peixoto. Tutte le 10 reti
+  vengono da lì; ogni rete ha il suo articolo originale, citato nella sua pagina su Netzschleuder (per esempio
+  W. W. Zachary, 1977, per il club di karate).
+- **Teoria:** M. Newman, *Networks: An Introduction* (Oxford University Press, 2010), per le definizioni delle
+  metriche e per il confronto con le reti casuali.
+- **networkx:** l'ho conosciuto con il corso [NetPy](https://github.com/lovre/netpy24) su GitHub;
+  la documentazione è su [networkx.org](https://networkx.org).
+- **Altri archivi:** [Network Repository](https://networkrepository.com) raccoglie migliaia di reti con le loro
+  statistiche. L'ho guardato per capire cosa aggiunge questo progetto: le spiegazioni a parole dei numeri.
