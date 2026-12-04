@@ -258,20 +258,21 @@ STORIE = {
              "malaria parasite genes», PLOS Computational Biology 9, e1003268 (2013)."),
         ],
     },
-    "foodweb_baywet": {
+    "messal_shale": {
         "storia": (
-            "Questa rete viene da uno studio sugli ecosistemi del Sud della Florida guidato da Robert "
-            "Ulanowicz. Per ogni specie (o gruppo di specie) è stato stimato quanto carbonio passa da chi "
-            "viene mangiato a chi mangia, nella stagione delle piogge.\n\n"
-            "Le reti alimentari sono diverse dalle reti sociali: sono molto più fitte e quasi tutte le "
-            "specie sono vicinissime tra loro. Nel 2002 Richard Williams e colleghi, confrontando molte reti "
-            "alimentari, trovarono che due specie sono collegate in media da circa due passi: li chiamarono "
-            "«due gradi di separazione»."
+            "Messel è una cava vicino a Darmstadt, in Germania, dove si trovano fossili conservati in modo "
+            "eccezionale: un lago e la foresta intorno di circa 48 milioni di anni fa, nell'Eocene. A volte si "
+            "vede perfino cosa c'era nello stomaco degli animali.\n\n"
+            "Nel 2014 Jennifer Dunne, Conrad Labandeira e Richard Williams ricostruirono chi mangiava chi, "
+            "usando i contenuti dello stomaco, gli escrementi fossili, i segni dei morsi sulle foglie, la forma "
+            "dei denti e la dieta dei parenti di oggi. Ogni collegamento ha un grado di certezza. Hanno trovato "
+            "che questa rete ha già la stessa forma delle reti alimentari moderne: circa 18 milioni di anni "
+            "dopo l'estinzione dei dinosauri, gli ecosistemi si erano già riorganizzati come quelli di oggi."
         ),
         "fonti": [
-            ("R. E. Ulanowicz, C. Bondavalli e M. S. Egnotovich, «Network analysis of trophic dynamics in "
-             "South Florida ecosystem, FY 97: the Florida Bay ecosystem», rapporto per lo U.S. Geological "
-             "Survey (1998)."),
+            ("J. A. Dunne, C. C. Labandeira e R. J. Williams, «Highly resolved early Eocene food webs show "
+             "development of modern trophic structure after the end-Cretaceous extinction», Proceedings of "
+             "the Royal Society B 281, 20133280 (2014)."),
             ("R. J. Williams, E. L. Berlow, J. A. Dunne, A.-L. Barabási e N. D. Martinez, «Two degrees of "
              "separation in complex food webs», PNAS 99, 12913–12916 (2002)."),
         ],

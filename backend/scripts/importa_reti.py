@@ -89,10 +89,10 @@ RETI = [
      "dominio": "biologia", "tag": ["geni", "parassiti"],
      "descrizione": "I geni var di Plasmodium falciparum, il parassita della malaria: due geni sono "
                     "collegati se condividono un tratto di sequenza in una delle loro regioni più variabili."},
-    {"nome": "foodweb_baywet", "versione": "foodweb_baywet", "titolo": "Rete alimentare della Florida Bay",
-     "dominio": "ecologia", "tag": ["reti alimentari"],
-     "descrizione": "Le specie della Florida Bay nella stagione delle piogge: due specie sono collegate "
-                    "se una si nutre dell'altra."},
+    {"nome": "messal_shale", "versione": "messal_shale", "titolo": "Rete alimentare fossile di Messel",
+     "dominio": "ecologia", "tag": ["reti alimentari", "fossili"],
+     "descrizione": "Un lago e la foresta intorno, in Germania, 48 milioni di anni fa, ricostruiti dai "
+                    "fossili: due organismi sono collegati se uno si nutre dell'altro."},
     {"nome": "foodweb_little_rock", "versione": "foodweb_little_rock", "titolo": "Rete alimentare del Little Rock Lake",
      "dominio": "ecologia", "tag": ["reti alimentari"],
      "descrizione": "Le specie di un lago del Wisconsin (USA): due specie sono collegate se una si nutre "
