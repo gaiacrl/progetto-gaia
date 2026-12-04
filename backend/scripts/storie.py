@@ -158,4 +158,170 @@ STORIE = {
             "(2017)."),
         ],
     },
+
+    "ecoli_transcription": {
+        "storia": (
+            "Nel 2002 Shai Shen-Orr, Ron Milo, Shmoolik Mangan e Uri Alon raccolsero quali geni di E. coli "
+            "regolano quali altri, soprattutto dal database RegulonDB. Poi si chiesero: ci sono piccoli schemi "
+            "di collegamento che compaiono molto più spesso che in una rete mescolata a caso? La risposta fu sì, "
+            "e li chiamarono «motivi».\n\n"
+            "Il più famoso è il «feed-forward loop»: un regolatore X accende un gene Z sia direttamente sia "
+            "passando da un secondo regolatore Y. Studi successivi hanno mostrato che questo schema funziona "
+            "come un filtro: il gene Z si accende solo se il segnale dura abbastanza, e ignora i segnali brevi "
+            "e casuali. È uno dei primi esempi in cui la forma di una piccola rete spiega cosa fa la cellula."
+        ),
+        "fonti": [
+            ("S. S. Shen-Orr, R. Milo, S. Mangan e U. Alon, «Network motifs in the transcriptional regulation "
+             "network of Escherichia coli», Nature Genetics 31, 64–68 (2002)."),
+            ("S. Mangan e U. Alon, «Structure and function of the feed-forward loop network motif», "
+             "PNAS 100, 11980–11985 (2003)."),
+        ],
+    },
+    "yeast_transcription": {
+        "storia": (
+            "Questa rete viene dallo stesso gruppo di ricerca di quella di E. coli. Nel 2002 Ron Milo e "
+            "colleghi cercarono i «motivi» (piccoli schemi di collegamento più frequenti del caso) in reti "
+            "molto diverse: regolazione dei geni nel lievito e in E. coli, neuroni del verme C. elegans, "
+            "reti alimentari, circuiti elettronici e pagine web.\n\n"
+            "Scoprirono che ogni famiglia di reti ha i suoi motivi tipici: il «feed-forward loop» compare "
+            "sia nella regolazione dei geni sia nei neuroni, mentre nelle reti alimentari prevalgono altri "
+            "schemi, come le catene di tre specie. È un'idea utile anche qui: reti con lo stesso compito "
+            "tendono ad avere la stessa forma."
+        ),
+        "fonti": [
+            ("R. Milo, S. Shen-Orr, S. Itzkovitz, N. Kashtan, D. Chklovskii e U. Alon, «Network motifs: "
+             "simple building blocks of complex networks», Science 298, 824–827 (2002)."),
+        ],
+    },
+    "celegans_metabolic": {
+        "storia": (
+            "Nel 2000 Hawoong Jeong, Albert-László Barabási e colleghi ricostruirono le reti metaboliche di "
+            "43 organismi, dai batteri agli eucarioti. Trovarono che si somigliano molto: poche molecole "
+            "(come l'ATP o l'acqua) partecipano a moltissime reazioni e fanno da hub, e la distanza tra due "
+            "molecole resta di pochi passi anche negli organismi con un metabolismo più grande.\n\n"
+            "Questa versione per il verme C. elegans è stata usata nel 2005 da Jordi Duch e Alex Arenas per "
+            "provare un metodo per trovare le comunità. I nomi delle molecole non sono disponibili: i nodi "
+            "sono solo numeri."
+        ),
+        "fonti": [
+            ("H. Jeong, B. Tombor, R. Albert, Z. N. Oltvai e A.-L. Barabási, «The large-scale organization "
+             "of metabolic networks», Nature 407, 651–654 (2000)."),
+            ("J. Duch e A. Arenas, «Community detection in complex networks using extremal optimization», "
+             "Physical Review E 72, 027104 (2005)."),
+        ],
+    },
+    "interactome_vidal": {
+        "storia": (
+            "Nel 2005 il gruppo di Marc Vidal pubblicò una delle prime mappe su larga scala delle proteine "
+            "umane che si legano tra loro. Usarono il saggio a due ibridi in lievito: si mettono due proteine "
+            "umane dentro una cellula di lievito, e se si legano il lievito accende un gene che si vede. "
+            "Ne uscirono circa 2.800 interazioni tra circa 1.500 proteine, molte mai osservate prima.\n\n"
+            "Nelle reti di proteine si trovano spesso degli hub. Già nel 2001, nel lievito, Jeong e colleghi "
+            "avevano notato che togliere una proteina hub uccide la cellula molto più spesso che toglierne "
+            "una poco collegata."
+        ),
+        "fonti": [
+            ("J.-F. Rual et al., «Towards a proteome-scale map of the human protein–protein interaction "
+             "network», Nature 437, 1173–1178 (2005)."),
+            ("H. Jeong, S. P. Mason, A.-L. Barabási e Z. N. Oltvai, «Lethality and centrality in protein "
+             "networks», Nature 411, 41–42 (2001)."),
+        ],
+    },
+    "reactome": {
+        "storia": (
+            "Reactome è un database gratuito delle vie biologiche umane: metabolismo, segnali, ciclo cellulare "
+            "e molto altro. Ogni reazione è inserita e controllata a mano da biologi, partendo dagli articoli "
+            "scientifici. Questa rete è la versione del 2014.\n\n"
+            "Qui due proteine sono collegate se lavorano nella stessa reazione o nello stesso complesso. Per "
+            "questo la rete è piena di gruppi chiusi: tutte le proteine di un complesso sono collegate tra "
+            "loro, e il clustering viene alto. È un buon esempio di come il modo di costruire i collegamenti "
+            "cambia i numeri. È anche troppo grande per essere disegnata qui."
+        ),
+        "fonti": [
+            ("G. Joshi-Tope et al., «Reactome: a knowledgebase of biological pathways», Nucleic Acids "
+             "Research 33, D428–D432 (2005)."),
+            "Dati di Reactome (reactome.org), con licenza CC BY 4.0.",
+        ],
+    },
+    "malaria_genes": {
+        "storia": (
+            "Il parassita della malaria, Plasmodium falciparum, ha circa 60 geni var. Ognuno produce una "
+            "proteina che il parassita espone sulla superficie dei globuli rossi infettati. Cambiando gene "
+            "var, il parassita cambia «aspetto» e sfugge al sistema immunitario. Questi geni cambiano anche "
+            "scambiandosi pezzi tra loro (ricombinazione).\n\n"
+            "Nel 2013 Daniel Larremore, Aaron Clauset e Caroline Buckee trasformarono questi scambi in reti: "
+            "una per ciascuna delle nove regioni più variabili dei geni. Hanno trovato che gli scambi non "
+            "avvengono a caso ma dentro gruppi di geni, cioè comunità. Qui c'è la rete della regione numero 6."
+        ),
+        "fonti": [
+            ("D. B. Larremore, A. Clauset e C. O. Buckee, «A network approach to analyzing highly recombinant "
+             "malaria parasite genes», PLOS Computational Biology 9, e1003268 (2013)."),
+        ],
+    },
+    "foodweb_baywet": {
+        "storia": (
+            "Questa rete viene da uno studio sugli ecosistemi del Sud della Florida guidato da Robert "
+            "Ulanowicz. Per ogni specie (o gruppo di specie) è stato stimato quanto carbonio passa da chi "
+            "viene mangiato a chi mangia, nella stagione delle piogge.\n\n"
+            "Le reti alimentari sono diverse dalle reti sociali: sono molto più fitte e quasi tutte le "
+            "specie sono vicinissime tra loro. Nel 2002 Richard Williams e colleghi, confrontando molte reti "
+            "alimentari, trovarono che due specie sono collegate in media da circa due passi: li chiamarono "
+            "«due gradi di separazione»."
+        ),
+        "fonti": [
+            ("R. E. Ulanowicz, C. Bondavalli e M. S. Egnotovich, «Network analysis of trophic dynamics in "
+             "South Florida ecosystem, FY 97: the Florida Bay ecosystem», rapporto per lo U.S. Geological "
+             "Survey (1998)."),
+            ("R. J. Williams, E. L. Berlow, J. A. Dunne, A.-L. Barabási e N. D. Martinez, «Two degrees of "
+             "separation in complex food webs», PNAS 99, 12913–12916 (2002)."),
+        ],
+    },
+    "foodweb_little_rock": {
+        "storia": (
+            "Nel 1991 l'ecologo Neo Martinez costruì la rete alimentare del Little Rock Lake, in Wisconsin, "
+            "con un dettaglio mai visto prima: quasi tutte le specie sono distinte una per una, invece di "
+            "essere raggruppate in categorie come «pesci» o «alghe».\n\n"
+            "Così mostrò che molte «regole» sulle reti alimentari trovate fino ad allora dipendevano da "
+            "quanto grossolanamente erano state raggruppate le specie. Nei dati di questa versione c'è anche "
+            "un nodo in più (il numero 0) che non corrisponde a una specie: fa da fonte comune per alghe e "
+            "materia organica."
+        ),
+        "fonti": [
+            ("N. D. Martinez, «Artifacts or attributes? Effects of resolution on the Little Rock Lake food "
+             "web», Ecological Monographs 61, 367–392 (1991)."),
+        ],
+    },
+    "polbooks": {
+        "storia": (
+            "Valdis Krebs raccolse questi dati da Amazon, usando la funzione «chi ha comprato questo libro "
+            "ha comprato anche…», per i libri di politica americana usciti intorno alle elezioni del 2004. "
+            "Mark Newman poi etichettò ogni libro come progressista, conservatore o neutrale, leggendo le "
+            "descrizioni e le recensioni.\n\n"
+            "Nel 2006 Newman la usò per provare il suo metodo per trovare le comunità: le comunità trovate "
+            "solo dai collegamenti corrispondono quasi del tutto ai due schieramenti. Chi compra un libro di "
+            "una parte raramente compra libri dell'altra."
+        ),
+        "fonti": [
+            "V. Krebs, «The political books network», dati non pubblicati.",
+            ("M. E. J. Newman, «Modularity and community structure in networks», PNAS 103, 8577–8582 "
+             "(2006)."),
+        ],
+    },
+    "power": {
+        "storia": (
+            "È una delle tre reti dell'articolo che nel 1998 rese famoso il «mondo piccolo». Duncan Watts e "
+            "Steven Strogatz mostrarono che la rete elettrica degli Stati Uniti occidentali, come i neuroni "
+            "di C. elegans e gli attori di Hollywood, ha molti più triangoli di una rete casuale (circa 16 "
+            "volte tanti).\n\n"
+            "Però è diversa dalle altre reti del catalogo: ogni stazione ha pochi collegamenti, non ci sono "
+            "grandi hub, e per andare da un punto all'altro servono molti passi (circa 19). Una rete costruita "
+            "sul territorio, con linee che costano e collegano soprattutto luoghi vicini, cresce così."
+        ),
+        "fonti": [
+            ("D. J. Watts e S. H. Strogatz, «Collective dynamics of 'small-world' networks», Nature 393, "
+             "440–442 (1998)."),
+            ("L. A. N. Amaral, A. Scala, M. Barthélémy e H. E. Stanley, «Classes of small-world networks», "
+             "PNAS 97, 11149–11152 (2000)."),
+        ],
+    },
 }

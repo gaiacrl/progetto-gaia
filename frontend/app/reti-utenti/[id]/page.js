@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import FormDefinizioni from "@/components/FormDefinizioni";
 import Messaggio from "@/components/Messaggio";
 import RisultatoAnalisi from "@/components/RisultatoAnalisi";
+import TrattiTipici from "@/components/TrattiTipici";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { chiedi } from "@/lib/api";
@@ -121,6 +122,8 @@ function ReteUtente() {
       )}
 
       <RisultatoAnalisi analisi={rete.analisi} definizioni={rete.definizioni} />
+      {/* Una rete di persone si può confrontare con i tratti tipici delle reti sociali */}
+      {rete.tipo === "persone" && <TrattiTipici dominio="sociali" rete={rete.analisi.metriche} />}
     </div>
   );
 }

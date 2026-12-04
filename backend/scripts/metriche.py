@@ -48,6 +48,8 @@ def calcola_metriche(g: nx.Graph) -> dict:
         "n_nodi": n,
         "n_archi": m,
         "grado_medio": _arrotonda(2 * m / n) if n else None,
+        # il nodo più collegato: se è molto sopra la media, la rete ha degli hub
+        "grado_massimo": max((d for _, d in g.degree()), default=None),
         "n_componenti": None,
         "quota_componente_gigante": None,
         "clustering": None,

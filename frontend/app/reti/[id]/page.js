@@ -9,6 +9,7 @@ import DisegnoRete from "@/components/DisegnoRete";
 import GruppoMetriche from "@/components/GruppoMetriche";
 import Messaggio from "@/components/Messaggio";
 import StellinaPreferito from "@/components/StellinaPreferito";
+import TrattiTipici from "@/components/TrattiTipici";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -94,6 +95,8 @@ function SchedaRete() {
               ))}
             </CardContent>
           </Card>
+
+          <TrattiTipici dominio={rete.dominio.nome} rete={rete} />
 
           <GruppoMetriche
             titolo="Struttura"

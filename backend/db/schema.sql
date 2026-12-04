@@ -49,6 +49,7 @@ CREATE TABLE reti (
     n_nodi                  INTEGER CHECK (n_nodi >= 0),
     n_archi                 INTEGER CHECK (n_archi >= 0),
     grado_medio             NUMERIC(10, 3) CHECK (grado_medio >= 0),
+    grado_massimo           INTEGER CHECK (grado_massimo >= 0),   -- il nodo più collegato
     n_componenti            INTEGER CHECK (n_componenti >= 1),
     quota_componente_gigante NUMERIC(4, 3) CHECK (quota_componente_gigante BETWEEN 0 AND 1),
     clustering              NUMERIC(4, 3) CHECK (clustering BETWEEN 0 AND 1),
