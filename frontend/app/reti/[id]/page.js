@@ -5,13 +5,15 @@ import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 import BadgeDominio from "@/components/BadgeDominio";
+import DisegnoRete from "@/components/DisegnoRete";
+import GruppoMetriche from "@/components/GruppoMetriche";
 import Messaggio from "@/components/Messaggio";
 import StellinaPreferito from "@/components/StellinaPreferito";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { chiedi } from "@/lib/api";
-import { formatta, METRICHE } from "@/lib/metriche";
+import { METRICHE } from "@/lib/metriche";
 
 // La scheda di una rete: /reti/1, /reti/2... Il numero arriva dall'indirizzo.
 // Next.js vuole che chi legge l'indirizzo (useParams) stia dentro un <Suspense>:
@@ -78,6 +80,10 @@ function SchedaRete() {
         <Messaggio>Le metriche di questa rete non sono ancora state calcolate.</Messaggio>
       ) : (
         <>
+          {rete.storia && <StoriaRete storia={rete.storia} fonti={rete.storia_fonti} />}
+
+          <DisegnoRete reteId={rete.id} />
+
           <Card>
             <CardHeader>
               <CardTitle>Cosa ci dicono questi numeri</CardTitle>
@@ -114,36 +120,28 @@ function SchedaRete() {
   );
 }
 
-// Un blocco di schede: "Struttura" oppure "Dimensione".
-function GruppoMetriche({ titolo, sottotitolo, metriche, rete }) {
+// Da dove vengono i dati e cosa hanno scoperto gli studi originali, con le fonti
+function StoriaRete({ storia, fonti }) {
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-xl font-semibold">{titolo}</h2>
-        <p className="text-sm text-muted-foreground">{sottotitolo}</p>
-      </div>
-      {/* 4 schede -> 4 colonne, altrimenti 3: così nessuna resta da sola in fondo */}
-      <div
-        className={`grid gap-3 sm:grid-cols-2 ${metriche.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
-      >
-        {metriche.map((m) => (
-          <Card key={m.chiave} className="gap-2 py-4">
-            <CardHeader className="px-4">
-              <p className="text-sm text-muted-foreground">{m.nome}</p>
-              <CardTitle className="text-2xl">{formatta(rete[m.chiave], m.tipo)}</CardTitle>
-            </CardHeader>
-            <CardContent className="px-4 text-xs text-muted-foreground">
-              {m.cosa}
-              {m.chiave === "clustering" && rete.clustering > 0 && rete.clustering_casuale > 0 && (
-                <span className="mt-1 block font-medium text-foreground">
-                  Atteso per caso: {formatta(rete.clustering_casuale)} ·{" "}
-                  {formatta(rete.clustering / rete.clustering_casuale, "volte")} il caso
-                </span>
-              )}
-            </CardContent>
-          </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>La storia di questa rete</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 leading-relaxed">
+        {storia.split("\n\n").map((paragrafo) => (
+          <p key={paragrafo}>{paragrafo}</p>
         ))}
-      </div>
-    </section>
+        {fonti && (
+          <div className="border-t pt-3">
+            <p className="text-sm font-medium">Fonti</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {fonti.split("\n").map((fonte) => (
+                <li key={fonte}>{fonte}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

@@ -29,6 +29,12 @@ export default function Intestazione() {
         <Link href="/confronta" className="text-sm text-muted-foreground hover:text-foreground">
           Confronta
         </Link>
+        <Link href="/analizza" className="text-sm text-muted-foreground hover:text-foreground">
+          Analizza la tua rete
+        </Link>
+        <Link href="/reti-utenti" className="text-sm text-muted-foreground hover:text-foreground">
+          Reti degli utenti
+        </Link>
         {biglietto && (
           <Link href="/preferiti" className="text-sm text-muted-foreground hover:text-foreground">
             I miei preferiti

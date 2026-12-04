@@ -98,3 +98,12 @@ export const COLORI_DOMINIO = {
   neuroscienze: "bg-violet-100 text-violet-900",
   sociali: "bg-amber-100 text-amber-900",
 };
+
+// I tipi di rete che un utente può pubblicare (lo stesso elenco del backend)
+export const TIPI_RETE = [
+  { valore: "argomenti", nome: "Argomenti di un esame o di un libro" },
+  { valore: "persone", nome: "Relazioni tra persone" },
+  { valore: "biologia", nome: "Biologia (geni, proteine, specie…)" },
+  { valore: "altro", nome: "Altro" },
+];
+export const nomeTipo = (valore) => TIPI_RETE.find((t) => t.valore === valore)?.nome ?? "Altro";

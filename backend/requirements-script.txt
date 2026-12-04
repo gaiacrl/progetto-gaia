@@ -1,0 +1,4 @@
+# Per lo script di importazione, sul tuo computer: le librerie del sito più scipy,
+# che networkx usa per disegnare le reti grandi. Il sito online usa solo requirements.txt.
+-r requirements.txt
+scipy

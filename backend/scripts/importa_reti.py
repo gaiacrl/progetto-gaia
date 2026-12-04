@@ -17,7 +17,9 @@ from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.modelli import DominioDB, ReteDB, TagDB
+from scripts.disegno import calcola_disegno
 from scripts.metriche import calcola_metriche, genera_spiegazione
+from scripts.storie import STORIE
 
 # Il catalogo. "versione" è il nome del file su Netzschleuder: di solito uguale
 # al nome della rete, ma alcune voci contengono più reti (es. il connettoma).
@@ -118,6 +120,7 @@ def importa(voce: dict, db) -> None:
     try:
         g = scarica_grafo(voce["nome"], voce["versione"])
         metriche = calcola_metriche(g)
+        disegno = calcola_disegno(g)   # None se la rete è troppo grande da disegnare
     except Exception as errore:  # noqa: BLE001 - qualsiasi errore su una rete: la segno e passo alla prossima
         rete.stato = "errore"
         db.commit()
@@ -126,13 +129,18 @@ def importa(voce: dict, db) -> None:
 
     for colonna, valore in metriche.items():
         setattr(rete, colonna, valore)
+    rete.disegno = disegno
+    storia = STORIE.get(voce["nome"], {})
+    rete.storia = storia.get("storia")
+    rete.storia_fonti = "\n".join(storia.get("fonti", [])) or None
     rete.spiegazione = genera_spiegazione(
         metriche, bipartita=voce.get("bipartita", False), dominio=voce["dominio"])
     rete.stato = "importata"
     rete.importata_il = datetime.now(UTC)
     db.commit()
     print(f"  ok: {metriche['n_nodi']} nodi, {metriche['n_archi']} collegamenti, "
-          f"clustering {metriche['clustering']}, {metriche['n_comunita']} comunità")
+          f"clustering {metriche['clustering']}, {metriche['n_comunita']} comunità, "
+          f"{'disegno ok' if disegno else 'troppo grande da disegnare'}")
 
 
 def main() -> None:
