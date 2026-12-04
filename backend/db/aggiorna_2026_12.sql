@@ -41,3 +41,8 @@ ON CONFLICT (nome) DO NOTHING;
 -- Cosa sono i nodi e cosa vuol dire un collegamento, per ogni rete
 ALTER TABLE reti ADD COLUMN IF NOT EXISTS cosa_nodi TEXT;
 ALTER TABLE reti ADD COLUMN IF NOT EXISTS cosa_collegamenti TEXT;
+
+-- Gli hub delle reti del catalogo
+ALTER TABLE reti ADD COLUMN IF NOT EXISTS hub JSONB;
+-- (una colonna provata e poi non usata)
+ALTER TABLE reti DROP COLUMN IF EXISTS hub_cercabili;

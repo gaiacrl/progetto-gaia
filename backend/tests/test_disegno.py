@@ -93,3 +93,17 @@ def test_nomi_da_numero():
 def test_disegno_senza_nomi():
     d = calcola_disegno(nx.path_graph(3))
     assert "nomi" not in d and "gruppi" not in d
+
+
+def test_due_tipi_di_nodo_e_hub():
+    from scripts.metriche import trova_hub
+    from scripts.nodi import nomi_e_gruppi
+
+    g = nx.Graph([(0, 1), (0, 2)])
+    colonne = {0: {"name": "BRCA1", "is_disorder": "0"}, 1: {"name": "Tumore A", "is_disorder": "1"},
+               2: {"name": "Tumore B", "is_disorder": "1"}}
+    config = {"nome": {"colonna": "name"}, "tipo": {"colonna": "is_disorder", "valori": {"1": "malattia", "0": "gene"}}}
+    nomi_e_gruppi(g, colonne, config)
+    assert calcola_disegno(g)["tipi"] == ["gene", "malattia", "malattia"]
+    primo = trova_hub(g)[0]
+    assert primo["nome"] == "BRCA1" and primo["grado"] == 2 and primo["tipo"] == "gene" and primo["cerca"]

@@ -88,6 +88,7 @@ class ReteDB(Base):
     disegno: Mapped[dict | None] = mapped_column(JSONB, deferred=True)
     storia: Mapped[str | None] = mapped_column(Text)
     storia_fonti: Mapped[str | None] = mapped_column(Text)   # una fonte per riga
+    hub: Mapped[list | None] = mapped_column(JSONB)          # i 10 nodi più collegati (scripts/metriche.py)
     importata_il: Mapped[datetime | None] = mapped_column(TIMESTAMP)
 
     dominio: Mapped[DominioDB] = relationship(back_populates="reti")

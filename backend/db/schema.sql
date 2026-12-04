@@ -72,6 +72,7 @@ CREATE TABLE reti (
     -- da dove vengono i dati e cosa hanno scoperto gli studi originali (scripts/storie.py)
     storia                  TEXT,
     storia_fonti            TEXT,          -- le fonti della storia, una per riga
+    hub                     JSONB,         -- i 10 nodi più collegati, con nome, grado e "ponte"
     importata_il            TIMESTAMP,
 
     -- coerenza: una rete "importata" deve avere le metriche principali

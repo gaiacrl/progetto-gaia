@@ -17,8 +17,9 @@ from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.modelli import DominioDB, ReteDB, TagDB
+from scripts.definizioni_hub import DEFINIZIONI
 from scripts.disegno import calcola_disegno
-from scripts.metriche import calcola_metriche, genera_spiegazione
+from scripts.metriche import calcola_metriche, genera_spiegazione, trova_hub
 from scripts.nodi import NODI, nomi_e_gruppi
 from scripts.storie import STORIE
 
@@ -190,6 +191,9 @@ def importa(voce: dict, db) -> None:
     for colonna, valore in metriche.items():
         setattr(rete, colonna, valore)
     rete.disegno = disegno
+    definizioni = DEFINIZIONI.get(voce["nome"], {})
+    rete.hub = [{**h, "definizione": definizioni[h["nome"]]} if h["nome"] in definizioni else h
+                for h in trova_hub(g)]
     storia = STORIE.get(voce["nome"], {})
     rete.storia = storia.get("storia")
     rete.storia_fonti = "\n".join(storia.get("fonti", [])) or None

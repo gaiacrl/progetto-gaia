@@ -212,3 +212,27 @@ def genera_spiegazione(m: dict, bipartita: bool = False, dominio: str | None = N
         frasi.append(f"Termini di paragone: {FONTE}, cap. 7 (modularità), §8.2 (distanze), "
                      f"§8.6 (clustering) e §8.7 (assortatività).")
     return "\n\n".join(frasi)
+
+
+def trova_hub(g: nx.Graph, quanti: int = 10) -> list[dict]:
+    """I nodi con più collegamenti (gli hub), con quanto fanno da ponte (betweenness, da 0 a 1).
+
+    La betweenness dice quante delle strade più corte tra due nodi passano da quel nodo.
+    Con le reti grandi si stima da un campione di 200 nodi, con un seme fisso: è molto più veloce.
+    Il nome di un nodo è il suo attributo "nome" se c'è (reti del catalogo), altrimenti il nodo stesso.
+    Anche "tipo" e "gruppo" si copiano, se il nodo li ha.
+    """
+    campione = min(200, g.number_of_nodes())
+    ponte = nx.betweenness_centrality(g, k=campione, seed=SEME)
+    primi = sorted(g.degree, key=lambda coppia: (-coppia[1], str(coppia[0])))[:quanti]
+    hub = []
+    for nodo, grado in primi:
+        dati = g.nodes[nodo]
+        voce = {"nome": str(dati.get("nome", nodo)), "grado": grado, "ponte": round(ponte[nodo], 3),
+                # si può cercare su Wikipedia? Sì se il nome è vero; nelle reti caricate dagli utenti sempre
+                "cerca": dati.get("nome_vero", "nome" not in dati)}
+        for chiave in ("tipo", "gruppo"):
+            if dati.get(chiave):
+                voce[chiave] = dati[chiave]
+        hub.append(voce)
+    return hub
