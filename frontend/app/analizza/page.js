@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import FormDefinizioni from "@/components/FormDefinizioni";
 import Messaggio from "@/components/Messaggio";
@@ -138,21 +138,48 @@ function PubblicaRete({ testo, intestazione, hub }) {
   const [definizioni, setDefinizioni] = useState({});
   const [errore, setErrore] = useState("");
   const [invio, setInvio] = useState(false);
+  const [secondi, setSecondi] = useState(0); // da quanto tempo sta pubblicando
+  const [pubblicata, setPubblicata] = useState(null); // la rete salvata, quando ha finito
+
+  // Mentre pubblica, conta i secondi: così si vede che sta lavorando
+  useEffect(() => {
+    if (!invio) return;
+    const inizio = Date.now();
+    const orologio = setInterval(() => setSecondi(Math.floor((Date.now() - inizio) / 1000)), 250);
+    return () => clearInterval(orologio);
+  }, [invio]);
 
   async function pubblica(evento) {
     evento.preventDefault();
     setErrore("");
+    setSecondi(0);
     setInvio(true);
     try {
       const rete = await chiedi("/reti-utenti", {
         method: "POST",
         body: JSON.stringify({ testo, intestazione, titolo, descrizione, pseudonimo, tipo, definizioni }),
       });
+      setPubblicata(rete);
       router.push(`/reti-utenti/${rete.id}`);
     } catch (e) {
       setErrore(e.message);
+    } finally {
       setInvio(false);
     }
+  }
+
+  // Finito: lo diciamo subito, mentre la pagina della rete si carica
+  if (pubblicata) {
+    return (
+      <Messaggio>
+        <span className="block font-medium text-foreground">Finito: la rete è pubblicata.</span>
+        Ti porto alla sua pagina…{" "}
+        <Link href={`/reti-utenti/${pubblicata.id}`} className="underline">
+          Se non si apre, clicca qui
+        </Link>
+        .
+      </Messaggio>
+    );
   }
 
   return (
@@ -229,7 +256,7 @@ function PubblicaRete({ testo, intestazione, hub }) {
             </div>
             {errore && <p className="text-sm text-red-700">{errore}</p>}
             <Button type="submit" disabled={invio}>
-              {invio ? "Pubblico…" : "Pubblica"}
+              {invio ? `Pubblico… ${secondi} s` : "Pubblica"}
             </Button>
           </form>
         )}
