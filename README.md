@@ -1,4 +1,4 @@
-# Catalogo di Reti
+# NetReader • Catalogo di Reti (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
 
 Un catalogo di reti reali (biologiche, scientifiche, cerebrali) in cui ogni metrica
 è spiegata in parole semplici, per capire com'è fatta una rete anche senza essere esperti.
