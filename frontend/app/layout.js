@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Catalogo di Reti",
+  title: "NetReader · catalogo di reti spiegate",
   description:
     "Un catalogo di reti reali con alcune metriche spiegate: clustering, distanza media, comunità, assortatività e densità.",
 };
