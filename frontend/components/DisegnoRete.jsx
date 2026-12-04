@@ -56,6 +56,7 @@ export default function DisegnoRete({ reteId }) {
             key={reteId}
             figura={figura}
             nomi={disegno.nomi}
+            tipi={disegno.tipi}
             gruppi={disegno.gruppi}
             titoloGruppo={disegno.titolo_gruppo}
           />
@@ -78,13 +79,14 @@ export function DisegnoDati({ disegno, nomi }) {
 // - clic su un nodo: si apre la sua scheda (nome, gruppo, collegamenti, vicini).
 // "nomi" e "gruppi" (facoltativi) hanno una voce per nodo, nello stesso ordine dei nodi;
 // i gruppi vengono dai dati (es. lo schieramento di un libro), "titoloGruppo" dice cosa sono.
-function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
+function Tavola({ figura, nomi, tipi, gruppi, titoloGruppo }) {
   const [vista, setVista] = useState(figura.base); // la finestra attuale: x, y, larghezza, altezza
   const [sopra, setSopra] = useState(null); // il nodo sotto il mouse (la sua posizione nella lista), o null
   const [scelto, setScelto] = useState(null); // il nodo cliccato, o null
   const appenaTrascinato = useRef(false); // dopo un trascinamento il clic non deve scegliere un nodo
   const attivo = sopra ?? scelto; // il nodo da evidenziare: quello sotto il mouse, altrimenti quello cliccato
-  const nomeDi = (i) => nomi?.[i] ?? `nodo ${i + 1}`;
+  // il nome, con il tipo tra parentesi nelle reti con due tipi di nodo: "BRCA1 (gene)"
+  const nomeDi = (i) => `${nomi?.[i] ?? `nodo ${i + 1}`}${tipi?.[i] ? ` (${tipi[i]})` : ""}`;
   const [schermoIntero, setSchermoIntero] = useState(false);
   const svgRef = useRef(null);
   const contenitoreRef = useRef(null);
@@ -215,6 +217,28 @@ function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
         )}
         {figura.nodi.map((n, i) => {
           const r = n.r * scalaPunti * (i === attivo ? 1.8 : 1);
+          const eventi = {
+            onMouseEnter: () => setSopra(i),
+            onMouseLeave: () => setSopra(null),
+            onClick: () => scegli(i),
+          };
+          // Nelle reti con due tipi di nodo, il secondo tipo è un quadrato
+          if (n.quadrato) {
+            return (
+              <rect
+                key={i}
+                x={n.x - r * 0.9}
+                y={n.y - r * 0.9}
+                width={r * 1.8}
+                height={r * 1.8}
+                fill={n.colore}
+                stroke={i === attivo ? "#0a0a0a" : "#ffffff"}
+                strokeWidth={r / 4}
+                className="cursor-pointer"
+                {...eventi}
+              />
+            );
+          }
           return (
             <circle
               key={i}
@@ -224,10 +248,8 @@ function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
               fill={n.colore}
               stroke={i === attivo ? "#0a0a0a" : "#ffffff"}
               strokeWidth={r / 4}
-              onMouseEnter={() => setSopra(i)}
-              onMouseLeave={() => setSopra(null)}
-              onClick={() => scegli(i)}
               className="cursor-pointer"
+              {...eventi}
             />
           );
         })}
@@ -248,6 +270,16 @@ function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
           titoloGruppo={titoloGruppo}
           onScegli={setScelto}
         />
+      )}
+
+      {figura.forme.length === 2 && (
+        <p className="text-sm">
+          <span className="mr-1 inline-block size-3 rounded-full bg-neutral-400 align-middle" /> {figura.forme[0]}
+          <span className="mr-1 ml-4 inline-block size-3 bg-neutral-400 align-middle" /> {figura.forme[1]}
+          <span className="text-muted-foreground">
+            {" "}· La rete ha due tipi di nodo: i collegamenti uniscono sempre un nodo di un tipo a uno dell’altro.
+          </span>
+        </p>
       )}
 
       <Legenda legenda={legenda} titoloGruppo={gruppi ? titoloGruppo : null} />
@@ -272,12 +304,15 @@ function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
 }
 
 // Trasforma i numeri dell'API in coordinate, raggi e colori per l'SVG.
-function preparaFigura({ nodi, archi }) {
+function preparaFigura({ nodi, archi, tipi }) {
+  // Nelle reti con due tipi di nodo (es. malattie e geni): il primo tipo che compare è un cerchio, l'altro un quadrato
+  const forme = tipi ? [...new Set(tipi.filter(Boolean))] : [];
   const gradoMassimo = Math.max(...nodi.map((n) => n[3]), 1);
   // Più nodi ci sono, più i punti devono essere piccoli per non coprirsi
   const base = nodi.length > 800 ? 3 : nodi.length > 150 ? 5 : 9;
 
-  const punti = nodi.map(([x, y, comunita, grado]) => ({
+  const punti = nodi.map(([x, y, comunita, grado], i) => ({
+    quadrato: forme.length === 2 && tipi[i] === forme[1],
     x: x * LATO,
     y: y * LATO,
     r: base * (0.6 + 1.4 * Math.sqrt(grado / gradoMassimo)),
@@ -341,6 +376,7 @@ function preparaFigura({ nodi, archi }) {
 
   return {
     nodi: punti,
+    forme,
     linee,
     vicini,
     vicinato,

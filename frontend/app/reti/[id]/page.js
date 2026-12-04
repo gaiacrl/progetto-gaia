@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import BadgeDominio from "@/components/BadgeDominio";
 import DisegnoRete from "@/components/DisegnoRete";
 import GruppoMetriche from "@/components/GruppoMetriche";
+import { ElencoHub } from "@/components/RisultatoAnalisi";
 import Messaggio from "@/components/Messaggio";
 import StellinaPreferito from "@/components/StellinaPreferito";
 import TrattiTipici from "@/components/TrattiTipici";
@@ -113,6 +114,8 @@ function SchedaRete() {
           </Card>
 
           <TrattiTipici dominio={rete.dominio.nome} rete={rete} />
+
+          <ElencoHub hub={rete.hub} />
 
           <GruppoMetriche
             titolo="Struttura"

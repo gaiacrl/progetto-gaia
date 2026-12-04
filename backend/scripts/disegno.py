@@ -91,6 +91,8 @@ def calcola_disegno(g: nx.Graph) -> dict | None:
     # Il gruppo è un'etichetta che viene dai dati (es. lo schieramento di un libro), non dal calcolo delle comunità.
     if any("nome" in g.nodes[n] for n in nodi):
         disegno["nomi"] = [str(g.nodes[n].get("nome", n)) for n in nodi]
+    if any(g.nodes[n].get("tipo") for n in nodi):
+        disegno["tipi"] = [g.nodes[n].get("tipo", "") for n in nodi]
     if any(g.nodes[n].get("gruppo") for n in nodi):
         disegno["gruppi"] = [g.nodes[n].get("gruppo") for n in nodi]
     return disegno

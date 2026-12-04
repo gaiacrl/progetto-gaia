@@ -62,7 +62,10 @@ export default function RisultatoAnalisi({ analisi, definizioni = {} }) {
 }
 
 // Gli hub: i nodi con più collegamenti, con la definizione se c'è, altrimenti un link a Wikipedia
-function ElencoHub({ hub, definizioni }) {
+// L'elenco degli hub: lo usano "Analizza", le reti degli utenti e le reti del catalogo.
+// La definizione viene da "definizioni" (scritte da chi ha pubblicato la rete) oppure dall'hub stesso
+// (reti del catalogo). Senza definizione, se il nome è vero (h.cerca), c'è il link per cercarlo su Wikipedia.
+export function ElencoHub({ hub, definizioni = {} }) {
   if (!hub?.length) return null;
   return (
     <Card>
@@ -81,12 +84,15 @@ function ElencoHub({ hub, definizioni }) {
                 <span className="text-sm text-muted-foreground">{i + 1}.</span>
                 <span className="font-medium">{h.nome}</span>
                 <span className="text-sm text-muted-foreground">
+                  {[h.tipo, h.gruppo].filter(Boolean).join(" · ")}
+                  {(h.tipo || h.gruppo) && " · "}
                   {h.grado} collegamenti · ponte {formatta(h.ponte)}
                 </span>
               </div>
-              {definizioni[h.nome] ? (
-                <p className="mt-2 text-sm leading-relaxed">{definizioni[h.nome]}</p>
+              {definizioni[h.nome] || h.definizione ? (
+                <p className="mt-2 text-sm leading-relaxed">{definizioni[h.nome] || h.definizione}</p>
               ) : (
+                h.cerca !== false && (
                 <a
                   href={`https://it.wikipedia.org/w/index.php?search=${encodeURIComponent(h.nome)}`}
                   target="_blank"
@@ -95,6 +101,7 @@ function ElencoHub({ hub, definizioni }) {
                 >
                   Nessuna definizione: cerca su Wikipedia
                 </a>
+                )
               )}
             </li>
           ))}

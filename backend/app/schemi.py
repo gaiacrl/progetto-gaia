@@ -33,6 +33,17 @@ class ReteBreve(Stampo):
     n_archi: int | None
 
 
+class Hub(BaseModel):
+    """Uno dei nodi più collegati di una rete analizzata."""
+    nome: str
+    grado: int        # quanti collegamenti ha
+    ponte: float      # betweenness: quanto fa da ponte tra parti diverse della rete (da 0 a 1)
+    tipo: str | None = None     # nelle reti con due tipi di nodo, es. "malattia" o "gene"
+    gruppo: str | None = None   # il gruppo vero del nodo, se i dati lo hanno
+    cerca: bool = True          # il nome si può cercare su Wikipedia (False per nomi come "neurone 51")
+    definizione: str | None = None   # solo nel catalogo: scritta in scripts/definizioni_hub.py
+
+
 class ReteDettaglio(ReteBreve):
     """La pagina completa di una rete."""
     descrizione: str
@@ -53,6 +64,7 @@ class ReteDettaglio(ReteBreve):
     spiegazione: str | None
     storia: str | None
     storia_fonti: str | None
+    hub: list[Hub] | None
     importata_il: datetime | None
 
 
@@ -64,6 +76,7 @@ class Disegno(BaseModel):
     nodi: list[list[float]]
     archi: list[list[int]]
     nomi: list[str] | None = None              # il nome di ogni nodo, se i dati lo hanno
+    tipi: list[str] | None = None              # nelle reti con due tipi di nodo: il tipo di ognuno
     gruppi: list[str | None] | None = None     # un gruppo vero di ogni nodo (dai dati), se c'è
     titolo_gruppo: str | None = None           # cosa sono i gruppi, es. "Schieramento"
 
@@ -72,13 +85,6 @@ class ReteCaricata(BaseModel):
     """Una rete scritta o caricata da chi usa il sito: un collegamento per riga."""
     testo: str = Field(max_length=1_000_000)   # circa 1 MB
     intestazione: bool = False                 # True se la prima riga sono i nomi delle colonne
-
-
-class Hub(BaseModel):
-    """Uno dei nodi più collegati di una rete analizzata."""
-    nome: str
-    grado: int        # quanti collegamenti ha
-    ponte: float      # betweenness: quanto fa da ponte tra parti diverse della rete (da 0 a 1)
 
 
 class Analisi(BaseModel):

@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from app.schemi import Analisi, Hub, ReteCaricata
 from scripts.disegno import calcola_disegno
 from scripts.metriche import calcola_metriche, genera_spiegazione
+from scripts.metriche import trova_hub as hub_della_rete
 
 router = APIRouter(tags=["analizza"])
 
@@ -63,15 +64,8 @@ def leggi_rete(testo: str, intestazione: bool) -> tuple[nx.Graph, list[str]]:
 
 
 def trova_hub(g: nx.Graph, quanti: int = 10) -> list[Hub]:
-    """I nodi con più collegamenti (gli hub), con quanto fanno da ponte (betweenness, da 0 a 1).
-
-    La betweenness dice quante delle strade più corte tra due nodi passano da quel nodo.
-    Con le reti grandi si stima da un campione di 200 nodi, con un seme fisso: è molto più veloce.
-    """
-    campione = min(200, g.number_of_nodes())
-    ponte = nx.betweenness_centrality(g, k=campione, seed=42)
-    primi = sorted(g.degree, key=lambda coppia: (-coppia[1], str(coppia[0])))[:quanti]
-    return [Hub(nome=str(nodo), grado=grado, ponte=round(ponte[nodo], 3)) for nodo, grado in primi]
+    """Gli hub della rete (il calcolo è in scripts/metriche.py, lo stesso del catalogo)."""
+    return [Hub(**h) for h in hub_della_rete(g, quanti)]
 
 
 def esegui_analisi(testo: str, intestazione: bool) -> Analisi:

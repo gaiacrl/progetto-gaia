@@ -6,6 +6,7 @@
 #             "etichetta" lo completa quando il nome è solo un numero (es. "membro {}" -> "membro 7");
 #             "da_indice": True usa il numero del nodo quando i dati non hanno nomi;
 #             "speciali": nomi da scrivere a mano per alcuni nodi.
+#   "tipo":   nelle reti con due tipi di nodo (bipartite), la colonna che dice il tipo di ogni nodo;
 #   "gruppo": una colonna con un gruppo VERO del nodo, che viene dai dati e non dal calcolo
 #             (es. lo schieramento di un libro). "valori" traduce i codici in parole;
 #             i valori che mancano nella traduzione restano come sono, "" e "-1" vuol dire nessun gruppo.
@@ -19,7 +20,7 @@ LEGHE_FOOTBALL = {
 }
 
 TIPI_MALATTIA = {
-    "": "gene", "Bone": "malattie delle ossa", "Cancer": "tumori", "Cardiovascular": "malattie cardiovascolari",
+    "Bone": "malattie delle ossa", "Cancer": "tumori", "Cardiovascular": "malattie cardiovascolari",
     "Connective tissue disorder": "malattie del tessuto connettivo", "Dermatological": "malattie della pelle",
     "Developmental": "malattie dello sviluppo", "Ear,Nose,Throat": "orecchio, naso e gola",
     "Endocrine": "malattie endocrine", "Gastrointestinal": "malattie gastrointestinali",
@@ -39,7 +40,8 @@ NODI = {
         "collegamenti": "Una malattia e un gene sono collegati se mutazioni di quel gene sono associate alla "
                         "malattia. Non ci sono collegamenti tra due malattie o tra due geni.",
         "nome": {"colonna": "name"},
-        "gruppo": {"colonna": "disorder_class", "titolo": "Tipo", "valori": TIPI_MALATTIA},
+        "tipo": {"colonna": "is_disorder", "valori": {"1": "malattia", "0": "gene"}},
+        "gruppo": {"colonna": "disorder_class", "titolo": "Tipo di malattia", "valori": TIPI_MALATTIA},
     },
     "collins_yeast": {
         "nodi": "Proteine del lievito di birra.",
@@ -49,6 +51,7 @@ NODI = {
     "budapest_connectome": {
         "nodi": "Piccole zone del cervello umano, nella corteccia e sotto la corteccia.",
         "collegamenti": "Un fascio di fibre nervose unisce le due zone.",
+        "nome": {"da_indice": True, "etichetta": "zona {}"},
     },
     "celegansneural": {
         "nodi": "Neuroni del verme C. elegans.",
@@ -98,7 +101,7 @@ NODI = {
     "yeast_transcription": {
         "nodi": "Geni del lievito di birra.",
         "collegamenti": "Uno dei due geni produce un fattore di trascrizione che regola l'altro." + SENZA_DIREZIONE,
-        "nome": {"colonna": "name"},
+        "nome": {"colonna": "name", "etichetta": "gene {}"},
     },
     "celegans_metabolic": {
         "nodi": "Molecole del metabolismo (metaboliti) del verme C. elegans. I dati non dicono quali sono.",
@@ -113,6 +116,7 @@ NODI = {
     "reactome": {
         "nodi": "Proteine umane.",
         "collegamenti": "Le due proteine partecipano alla stessa reazione o fanno parte dello stesso complesso.",
+        "nome": {"da_indice": True, "etichetta": "proteina {}"},
     },
     "malaria_genes": {
         "nodi": "Geni var del parassita della malaria.",
@@ -144,6 +148,7 @@ NODI = {
     "power": {
         "nodi": "Centrali, trasformatori e stazioni elettriche.",
         "collegamenti": "Una linea ad alta tensione unisce i due punti.",
+        "nome": {"da_indice": True, "etichetta": "stazione {}"},
     },
 }
 
@@ -156,16 +161,22 @@ def nomi_e_gruppi(g, colonne: dict, config: dict) -> str | None:
     """
     nome = config.get("nome")
     gruppo = config.get("gruppo")
+    tipo = config.get("tipo")
     for nodo in g.nodes():
         dati = colonne.get(nodo, {})
         if nome:
             valore = str(nodo + 1) if nome.get("da_indice") else dati.get(nome["colonna"], "").strip()
+            vero = True   # il nome viene dai dati così com'è (si può cercare su Wikipedia)
             if valore in nome.get("speciali", {}):
-                valore = nome["speciali"][valore]
+                valore, vero = nome["speciali"][valore], False
             elif nome.get("etichetta") and (valore.isdigit() or nome.get("da_indice")):
-                valore = nome["etichetta"].format(valore)
+                valore, vero = nome["etichetta"].format(valore), False
             if valore:
                 g.nodes[nodo]["nome"] = valore
+                g.nodes[nodo]["nome_vero"] = vero
+        if tipo:
+            valore = dati.get(tipo["colonna"], "").strip()
+            g.nodes[nodo]["tipo"] = tipo["valori"].get(valore, valore)
         if gruppo:
             valore = dati.get(gruppo["colonna"], "").strip()
             valore = gruppo.get("valori", {}).get(valore, valore)

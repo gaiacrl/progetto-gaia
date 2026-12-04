@@ -21,6 +21,10 @@ L'idea, riquadro per riquadro (per chi, il problema, cosa offre), è in [CANVAS.
   quanti collegamenti ha e chi sono i suoi vicini. Quando i dati hanno dei gruppi veri (lo schieramento
   dei libri, le leghe del football), per ogni comunità il sito dice quale gruppo prevale: così si vede se
   l'algoritmo ha ritrovato una divisione reale.
+- **Vedere gli hub** di ogni rete: i 10 nodi più collegati, con il numero di collegamenti e quanto fanno
+  da "ponte" tra parti diverse della rete.
+- Nelle reti con **due tipi di nodo** (per esempio malattie e geni) un tipo è disegnato con i cerchi e
+  l'altro con i quadrati.
 - **Esplorare il disegno**: zoom con la rotella o con i bottoni, trascinamento, schermo intero.
   Passando sopra un nodo si vedono quanti collegamenti ha e i suoi triangoli (in verde)
   e le V aperte (tratteggiate), cioè da dove viene il clustering.
