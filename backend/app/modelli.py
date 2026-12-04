@@ -64,6 +64,8 @@ class ReteDB(Base):
     fonte_url: Mapped[str] = mapped_column(Text)
     dominio_id: Mapped[int] = mapped_column(ForeignKey("domini.id"))
     stato: Mapped[str] = mapped_column(Text, server_default="da_importare")
+    cosa_nodi: Mapped[str | None] = mapped_column(Text)            # cosa rappresenta un nodo
+    cosa_collegamenti: Mapped[str | None] = mapped_column(Text)    # cosa vuol dire un collegamento
 
     # metriche: None finché la rete non è importata
     n_nodi: Mapped[int | None]

@@ -51,7 +51,15 @@ export default function DisegnoRete({ reteId }) {
             una macchia illeggibile.
           </p>
         )}
-        {figura && <Tavola key={reteId} figura={figura} />}
+        {figura && (
+          <Tavola
+            key={reteId}
+            figura={figura}
+            nomi={disegno.nomi}
+            gruppi={disegno.gruppi}
+            titoloGruppo={disegno.titolo_gruppo}
+          />
+        )}
       </CardContent>
     </Card>
   );
@@ -66,17 +74,27 @@ export function DisegnoDati({ disegno, nomi }) {
 
 // Il disegno vero e proprio, con zoom e spostamento:
 // - rotellina del mouse (o i bottoni + e −) per ingrandire, trascinare per spostarsi;
-// - il viewBox dell'SVG è la "finestra" sul disegno: ingrandire = guardare un pezzo più piccolo.
-function Tavola({ figura, nomi }) {
+// - il viewBox dell'SVG è la "finestra" sul disegno: ingrandire = guardare un pezzo più piccolo;
+// - clic su un nodo: si apre la sua scheda (nome, gruppo, collegamenti, vicini).
+// "nomi" e "gruppi" (facoltativi) hanno una voce per nodo, nello stesso ordine dei nodi;
+// i gruppi vengono dai dati (es. lo schieramento di un libro), "titoloGruppo" dice cosa sono.
+function Tavola({ figura, nomi, gruppi, titoloGruppo }) {
   const [vista, setVista] = useState(figura.base); // la finestra attuale: x, y, larghezza, altezza
   const [sopra, setSopra] = useState(null); // il nodo sotto il mouse (la sua posizione nella lista), o null
+  const [scelto, setScelto] = useState(null); // il nodo cliccato, o null
+  const appenaTrascinato = useRef(false); // dopo un trascinamento il clic non deve scegliere un nodo
+  const attivo = sopra ?? scelto; // il nodo da evidenziare: quello sotto il mouse, altrimenti quello cliccato
+  const nomeDi = (i) => nomi?.[i] ?? `nodo ${i + 1}`;
   const [schermoIntero, setSchermoIntero] = useState(false);
   const svgRef = useRef(null);
   const contenitoreRef = useRef(null);
   const trascinamento = useRef(null);
 
   // Le V e i triangoli del nodo sotto il mouse: si ricalcolano solo quando cambia il nodo
-  const vicinato = useMemo(() => (sopra !== null ? figura.vicinato(sopra) : null), [figura, sopra]);
+  const vicinato = useMemo(() => (attivo !== null ? figura.vicinato(attivo) : null), [figura, attivo]);
+
+  // Le comunità colorate, con il gruppo vero che prevale in ognuna (se i dati hanno dei gruppi)
+  const legenda = useMemo(() => riassumiComunita(figura, gruppi), [figura, gruppi]);
 
   // Quanto siamo ingranditi: 1 = disegno intero, 0.25 = ingrandito 4 volte.
   // Serve per tenere sottili le linee e non far diventare enormi i punti quando si ingrandisce.
@@ -131,7 +149,12 @@ function Tavola({ figura, nomi }) {
     setVista({ ...t.vista, x: t.vista.x - dx * scala, y: t.vista.y - dy * scala });
   };
   const fineTrascina = () => {
+    appenaTrascinato.current = Boolean(trascinamento.current?.mosso);
     trascinamento.current = null;
+  };
+  const scegli = (i) => {
+    if (appenaTrascinato.current) return;
+    setScelto(i === scelto ? null : i);
   };
 
   const cambiaSchermoIntero = () => {
@@ -169,6 +192,9 @@ function Tavola({ figura, nomi }) {
         onPointerMove={trascina}
         onPointerUp={fineTrascina}
         onPointerLeave={fineTrascina}
+        onClick={(e) => {
+          if (e.target === svgRef.current && !appenaTrascinato.current) setScelto(null); // clic sul vuoto
+        }}
       >
         <path d={figura.linee} stroke="#d4d4d4" strokeWidth={spessore} fill="none" />
         {vicinato && (
@@ -188,7 +214,7 @@ function Tavola({ figura, nomi }) {
           </>
         )}
         {figura.nodi.map((n, i) => {
-          const r = n.r * scalaPunti * (i === sopra ? 1.8 : 1);
+          const r = n.r * scalaPunti * (i === attivo ? 1.8 : 1);
           return (
             <circle
               key={i}
@@ -196,10 +222,11 @@ function Tavola({ figura, nomi }) {
               cy={n.y}
               r={r}
               fill={n.colore}
-              stroke={i === sopra ? "#0a0a0a" : "#ffffff"}
+              stroke={i === attivo ? "#0a0a0a" : "#ffffff"}
               strokeWidth={r / 4}
               onMouseEnter={() => setSopra(i)}
               onMouseLeave={() => setSopra(null)}
+              onClick={() => scegli(i)}
               className="cursor-pointer"
             />
           );
@@ -207,14 +234,29 @@ function Tavola({ figura, nomi }) {
       </svg>
 
       <p className="min-h-10 text-center text-sm font-medium">
-        {vicinato ? `${nomi ? `«${nomi[sopra]}». ` : ""}${vicinato.frase}` : ""}
+        {vicinato
+          ? `${nomi ? `«${nomeDi(attivo)}». ` : ""}${gruppi?.[attivo] ? `${titoloGruppo ?? "Gruppo"}: ${gruppi[attivo]}. ` : ""}${vicinato.frase}`
+          : ""}
       </p>
+
+      {scelto !== null && (
+        <SchedaNodo
+          i={scelto}
+          figura={figura}
+          nomeDi={nomeDi}
+          gruppo={gruppi?.[scelto]}
+          titoloGruppo={titoloGruppo}
+          onScegli={setScelto}
+        />
+      )}
+
+      <Legenda legenda={legenda} titoloGruppo={gruppi ? titoloGruppo : null} />
       {!schermoIntero && (
         <>
           <p className="text-sm text-muted-foreground">
             Ogni punto è un nodo, ogni linea un collegamento. I punti più grandi hanno più collegamenti. I colori
             sono le comunità trovate con il metodo di Louvain: le otto più grandi hanno un colore, le altre e i
-            pezzi staccati dalla rete principale sono grigi.
+            pezzi staccati dalla rete principale sono grigi. Clicca un punto per aprire la sua scheda.
           </p>
           <p className="text-sm text-muted-foreground">
             Passa sopra un punto per vedere il suo clustering. Ogni coppia di suoi vicini forma una «V» con lui: se
@@ -240,6 +282,7 @@ function preparaFigura({ nodi, archi }) {
     y: y * LATO,
     r: base * (0.6 + 1.4 * Math.sqrt(grado / gradoMassimo)),
     colore: comunita >= 0 ? COLORI[comunita] : GRIGIO,
+    comunita,
     grado,
   }));
 
@@ -299,8 +342,115 @@ function preparaFigura({ nodi, archi }) {
   return {
     nodi: punti,
     linee,
+    vicini,
     vicinato,
     spessore: nodi.length > 800 ? 0.6 : 1.2,
     base: { x: x0, y: y0, w: larghezza, h: altezza }, // la finestra che mostra il disegno intero
   };
+}
+
+// Per ogni comunità colorata: quanti nodi ha e, se i dati hanno dei gruppi veri, quale gruppo prevale.
+// Le comunità le trova l'algoritmo solo dai collegamenti: confrontarle con i gruppi veri mostra
+// se l'algoritmo ha "ritrovato" qualcosa di reale.
+function riassumiComunita(figura, gruppi) {
+  return COLORI.map((colore, c) => {
+    const membri = figura.nodi.map((n, i) => (n.comunita === c ? i : -1)).filter((i) => i >= 0);
+    if (membri.length === 0) return null;
+    let prevale = null;
+    if (gruppi) {
+      const conta = {};
+      let conGruppo = 0;
+      membri.forEach((i) => {
+        if (gruppi[i]) {
+          conta[gruppi[i]] = (conta[gruppi[i]] ?? 0) + 1;
+          conGruppo++;
+        }
+      });
+      const [nome, quanti] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0] ?? [];
+      if (nome) prevale = { nome, quota: quanti / conGruppo };
+    }
+    return { colore, n: membri.length, prevale };
+  }).filter(Boolean);
+}
+
+function Legenda({ legenda, titoloGruppo }) {
+  if (legenda.length === 0) return null;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">
+        Le comunità{titoloGruppo ? ` e il ${titoloGruppo.toLowerCase()} che prevale in ognuna` : ""}
+      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {legenda.map((c) => (
+          <li key={c.colore} className="flex items-center gap-1.5">
+            <span className="inline-block size-3 rounded-full" style={{ backgroundColor: c.colore }} />
+            {c.n} nodi
+            {c.prevale &&
+              ` · ${Math.round(c.prevale.quota * 100)}% ${c.prevale.nome}`}
+          </li>
+        ))}
+      </ul>
+      {titoloGruppo && (
+        <p className="text-sm text-muted-foreground">
+          Le comunità le trova l’algoritmo guardando solo i collegamenti; il {titoloGruppo.toLowerCase()} invece
+          viene dai dati. Se in una comunità un gruppo arriva quasi al 100%, l’algoritmo ha ritrovato da solo
+          una divisione reale.
+        </p>
+      )}
+    </div>
+  );
+}
+
+// La scheda del nodo cliccato: chi è, a che gruppo appartiene, quanti collegamenti ha e chi sono i suoi vicini.
+function SchedaNodo({ i, figura, nomeDi, gruppo, titoloGruppo, onScegli }) {
+  const nodo = figura.nodi[i];
+  const vicini = [...figura.vicini[i]].sort((a, b) => figura.nodi[b].grado - figura.nodi[a].grado);
+  const mostrati = vicini.slice(0, 40);
+  return (
+    <div className="space-y-2 rounded-lg border p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-lg font-semibold">{nomeDi(i)}</p>
+          <p className="text-sm text-muted-foreground">
+            {nodo.grado} {nodo.grado === 1 ? "collegamento" : "collegamenti"} ·{" "}
+            {nodo.comunita >= 0 ? (
+              <>
+                comunità{" "}
+                <span className="inline-block size-2.5 rounded-full align-middle" style={{ backgroundColor: nodo.colore }} />
+              </>
+            ) : (
+              "fuori dalle comunità colorate"
+            )}
+            {gruppo && ` · ${titoloGruppo ?? "Gruppo"}: ${gruppo}`}
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => onScegli(null)} aria-label="Chiudi la scheda">
+          ✕
+        </Button>
+      </div>
+      {vicini.length > 0 && (
+        <div>
+          <p className="text-sm font-medium">
+            I suoi vicini{vicini.length > mostrati.length ? ` (i ${mostrati.length} più collegati su ${vicini.length})` : ""}
+          </p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {mostrati.map((j) => (
+              <button
+                key={j}
+                type="button"
+                onClick={() => onScegli(j)}
+                className="rounded-full border px-2 py-0.5 text-xs hover:bg-muted"
+              >
+                <span
+                  className="mr-1 inline-block size-2 rounded-full align-middle"
+                  style={{ backgroundColor: figura.nodi[j].colore }}
+                />
+                {nomeDi(j)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

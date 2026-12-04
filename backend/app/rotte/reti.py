@@ -59,7 +59,7 @@ def dettaglio_rete(rete_id: int, db: Session = Depends(get_db)):
 
 
 # login: no
-@router.get("/{rete_id}/disegno", response_model=Disegno)
+@router.get("/{rete_id}/disegno", response_model=Disegno, response_model_exclude_none=True)
 def disegno_rete(rete_id: int, db: Session = Depends(get_db)):
     """Posizioni e colori dei nodi, per disegnare la rete sul sito."""
     rete = db.get(ReteDB, rete_id)

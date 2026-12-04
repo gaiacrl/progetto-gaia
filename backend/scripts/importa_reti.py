@@ -19,6 +19,7 @@ from app.database import SessionLocal
 from app.modelli import DominioDB, ReteDB, TagDB
 from scripts.disegno import calcola_disegno
 from scripts.metriche import calcola_metriche, genera_spiegazione
+from scripts.nodi import NODI, nomi_e_gruppi
 from scripts.storie import STORIE
 
 # Il catalogo. "versione" è il nome del file su Netzschleuder: di solito uguale
@@ -111,21 +112,33 @@ URL_FILE = "https://networks.skewed.de/net/{nome}/files/{versione}.csv.zip"
 URL_PAGINA = "https://networks.skewed.de/net/{nome}"
 
 
-def scarica_grafo(nome: str, versione: str) -> nx.Graph:
-    """Scarica lo zip CSV da Netzschleuder e costruisce una rete non diretta e semplice."""
+def scarica_grafo(nome: str, versione: str) -> tuple[nx.Graph, dict]:
+    """Scarica lo zip CSV da Netzschleuder e costruisce una rete non diretta e semplice.
+
+    Restituisce anche le informazioni sui nodi (le colonne di nodes.csv, es. il nome):
+    {numero del nodo: {"name": "...", ...}}.
+    """
     url = URL_FILE.format(nome=nome, versione=versione)
     with urllib.request.urlopen(url, timeout=120) as risposta:
         dati = risposta.read()
 
     g = nx.Graph()
+    colonne = {}
     with zipfile.ZipFile(io.BytesIO(dati)) as archivio:
         file_nomi = archivio.namelist()
-        # nodes.csv serve per non perdere i nodi senza collegamenti
+        # nodes.csv serve per non perdere i nodi senza collegamenti, e per i nomi dei nodi
         nodi = next((f for f in file_nomi if f.endswith("nodes.csv")), None)
         if nodi:
+            intestazione = None
             for riga in csv.reader(io.StringIO(archivio.read(nodi).decode("utf-8"))):
-                if riga and not riga[0].lstrip().startswith("#"):
-                    g.add_node(int(riga[0]))
+                if not riga:
+                    continue
+                if riga[0].lstrip().startswith("#"):   # la prima riga: i nomi delle colonne
+                    intestazione = [c.strip().lstrip("#").strip() for c in riga]
+                    continue
+                g.add_node(int(riga[0]))
+                if intestazione:
+                    colonne[int(riga[0])] = dict(zip(intestazione, riga, strict=False))
         archi = next(f for f in file_nomi if f.endswith("edges.csv"))
         for riga in csv.reader(io.StringIO(archivio.read(archi).decode("utf-8"))):
             if riga and not riga[0].lstrip().startswith("#"):   # la prima riga è l'intestazione
@@ -133,7 +146,7 @@ def scarica_grafo(nome: str, versione: str) -> nx.Graph:
 
     # Le metriche sono pensate per reti semplici: niente collegamenti di un nodo con se stesso
     g.remove_edges_from(list(nx.selfloop_edges(g)))
-    return g
+    return g, colonne
 
 
 def trova_o_crea(db, modello, nome: str, **altri):
@@ -158,11 +171,16 @@ def importa(voce: dict, db) -> None:
     rete.titolo, rete.descrizione, rete.dominio_id = voce["titolo"], voce["descrizione"], dominio.id
     rete.fonte_url = URL_PAGINA.format(nome=voce["nome"])
     rete.tag = [trova_o_crea(db, TagDB, t) for t in voce["tag"]]
+    info = NODI.get(voce["nome"], {})
+    rete.cosa_nodi, rete.cosa_collegamenti = info.get("nodi"), info.get("collegamenti")
 
     try:
-        g = scarica_grafo(voce["nome"], voce["versione"])
+        g, colonne = scarica_grafo(voce["nome"], voce["versione"])
+        titolo_gruppo = nomi_e_gruppi(g, colonne, info)   # scrive "nome" e "gruppo" su ogni nodo
         metriche = calcola_metriche(g)
         disegno = calcola_disegno(g)   # None se la rete è troppo grande da disegnare
+        if disegno and titolo_gruppo and "gruppi" in disegno:
+            disegno["titolo_gruppo"] = titolo_gruppo
     except Exception as errore:  # noqa: BLE001 - qualsiasi errore su una rete: la segno e passo alla prossima
         rete.stato = "errore"
         db.commit()

@@ -69,6 +69,22 @@ function SchedaRete() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight">{rete.titolo}</h1>
         <p className="max-w-3xl text-muted-foreground">{rete.descrizione}</p>
+        {(rete.cosa_nodi || rete.cosa_collegamenti) && (
+          <dl className="grid max-w-3xl gap-3 sm:grid-cols-2">
+            {rete.cosa_nodi && (
+              <div className="rounded-lg border p-3">
+                <dt className="text-sm font-medium">I nodi sono</dt>
+                <dd className="text-sm text-muted-foreground">{rete.cosa_nodi}</dd>
+              </div>
+            )}
+            {rete.cosa_collegamenti && (
+              <div className="rounded-lg border p-3">
+                <dt className="text-sm font-medium">Un collegamento vuol dire</dt>
+                <dd className="text-sm text-muted-foreground">{rete.cosa_collegamenti}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         <div className="flex flex-wrap items-center gap-4">
           <StellinaPreferito reteId={rete.id} />
           <Link href={`/confronta?a=${rete.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>

@@ -64,3 +64,32 @@ def test_rotta_disegno(client):
 
 def test_rotta_disegno_rete_inesistente(client):
     assert client.get("/reti/9999/disegno").status_code == 404
+
+
+def test_nomi_e_gruppi_nel_disegno():
+    from scripts.nodi import nomi_e_gruppi
+
+    g = nx.Graph([(0, 1), (1, 2), (2, 0)])
+    colonne = {0: {"label": "Libro A", "value": "l"}, 1: {"label": "Libro B", "value": "c"},
+               2: {"label": "Libro C", "value": ""}}
+    config = {"nome": {"colonna": "label"},
+              "gruppo": {"colonna": "value", "titolo": "Schieramento",
+                         "valori": {"l": "progressista", "c": "conservatore"}}}
+    assert nomi_e_gruppi(g, colonne, config) == "Schieramento"
+    d = calcola_disegno(g)
+    assert d["nomi"] == ["Libro A", "Libro B", "Libro C"]
+    assert d["gruppi"] == ["progressista", "conservatore", None]   # "" = nessun gruppo
+
+
+def test_nomi_da_numero():
+    from scripts.nodi import nomi_e_gruppi
+
+    g = nx.Graph([(0, 1)])
+    config = {"nome": {"colonna": "name", "etichetta": "membro {}", "speciali": {"1": "membro 1, l'istruttore"}}}
+    nomi_e_gruppi(g, {0: {"name": "1"}, 1: {"name": "2"}}, config)
+    assert calcola_disegno(g)["nomi"] == ["membro 1, l'istruttore", "membro 2"]
+
+
+def test_disegno_senza_nomi():
+    d = calcola_disegno(nx.path_graph(3))
+    assert "nomi" not in d and "gruppi" not in d
