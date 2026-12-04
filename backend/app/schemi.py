@@ -36,6 +36,8 @@ class ReteBreve(Stampo):
 class ReteDettaglio(ReteBreve):
     """La pagina completa di una rete."""
     descrizione: str
+    cosa_nodi: str | None
+    cosa_collegamenti: str | None
     fonte_url: str
     grado_medio: float | None
     grado_massimo: int | None
@@ -61,6 +63,9 @@ class Disegno(BaseModel):
     [i, j]: le posizioni dei due nodi nella lista "nodi"."""
     nodi: list[list[float]]
     archi: list[list[int]]
+    nomi: list[str] | None = None              # il nome di ogni nodo, se i dati lo hanno
+    gruppi: list[str | None] | None = None     # un gruppo vero di ogni nodo (dai dati), se c'è
+    titolo_gruppo: str | None = None           # cosa sono i gruppi, es. "Schieramento"
 
 
 class ReteCaricata(BaseModel):

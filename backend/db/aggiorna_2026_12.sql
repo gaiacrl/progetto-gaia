@@ -37,3 +37,7 @@ INSERT INTO domini (nome, descrizione) VALUES
     ('ecologia',       'Reti alimentari: chi mangia chi in un ecosistema.'),
     ('infrastrutture', 'Reti costruite dall''uomo per trasportare qualcosa, come la corrente elettrica.')
 ON CONFLICT (nome) DO NOTHING;
+
+-- Cosa sono i nodi e cosa vuol dire un collegamento, per ogni rete
+ALTER TABLE reti ADD COLUMN IF NOT EXISTS cosa_nodi TEXT;
+ALTER TABLE reti ADD COLUMN IF NOT EXISTS cosa_collegamenti TEXT;

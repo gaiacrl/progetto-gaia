@@ -44,6 +44,8 @@ CREATE TABLE reti (
     dominio_id              INTEGER NOT NULL REFERENCES domini(id),   -- uno a molti
     stato                   TEXT NOT NULL DEFAULT 'da_importare'
                             CHECK (stato IN ('da_importare', 'importata', 'errore')),
+    cosa_nodi               TEXT,          -- cosa rappresenta un nodo, es. 'Scienziati'
+    cosa_collegamenti       TEXT,          -- cosa vuol dire un collegamento
 
     -- metriche: vuote finché la rete non è importata
     n_nodi                  INTEGER CHECK (n_nodi >= 0),

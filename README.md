@@ -15,6 +15,12 @@ L'idea, riquadro per riquadro (per chi, il problema, cosa offre), è in [CANVAS.
 - **Leggere la scheda di una rete**: le metriche con una spiegazione a parole, la sua
   storia (da dove viene e perché è famosa, con le fonti) e il **disegno** della rete,
   colorato per comunità.
+- **Sapere cosa sono nodi e collegamenti** di ogni rete (per esempio: i nodi sono scienziati,
+  un collegamento vuol dire "hanno firmato almeno un articolo insieme").
+- **Cliccare su un nodo** del disegno per vedere chi è (il nome, quando i dati lo hanno), il suo gruppo,
+  quanti collegamenti ha e chi sono i suoi vicini. Quando i dati hanno dei gruppi veri (lo schieramento
+  dei libri, le leghe del football), per ogni comunità il sito dice quale gruppo prevale: così si vede se
+  l'algoritmo ha ritrovato una divisione reale.
 - **Esplorare il disegno**: zoom con la rotella o con i bottoni, trascinamento, schermo intero.
   Passando sopra un nodo si vedono quanti collegamenti ha e i suoi triangoli (in verde)
   e le V aperte (tratteggiate), cioè da dove viene il clustering.
@@ -114,6 +120,8 @@ Attenzione: `bash avvia.sh` ricrea le tabelle da zero, quindi dopo va rilanciato
 - `scripts/metriche.py`: i calcoli e le frasi (nessun internet, nessun database: si testa da solo)
 - `scripts/disegno.py`: la posizione dei nodi e il colore delle comunità
 - `scripts/storie.py`: la storia di ogni rete, con le fonti
+- `scripts/nodi.py`: cosa sono nodi e collegamenti, e come leggere nomi e gruppi dei nodi
+  (`python -m scripts.colonne_nodi` mostra quali informazioni hanno i nodi di ogni rete)
 - `scripts/importa_reti.py`: l'elenco delle reti, il download e il salvataggio
 
 I tratti tipici di ogni tipo di rete sono in `frontend/lib/tratti.js`, con le stesse soglie

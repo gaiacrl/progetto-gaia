@@ -63,7 +63,8 @@ def disponi(g: nx.Graph) -> dict:
 def calcola_disegno(g: nx.Graph) -> dict | None:
     """Posizioni e colori dei nodi, e l'elenco dei collegamenti.
 
-    Restituisce {"nodi": [[x, y, comunita, grado], ...], "archi": [[i, j], ...]}:
+    Restituisce {"nodi": [[x, y, comunita, grado], ...], "archi": [[i, j], ...]}, più "nomi" e "gruppi"
+    (una voce per nodo) se i nodi hanno gli attributi "nome" e "gruppo":
     - x e y vanno da 0 a 1;
     - comunita va da 0 a N_COLORI-1 (0 = la comunità più grande), oppure -1 = grigio;
     - i e j sono le posizioni dei due nodi nella lista "nodi".
@@ -81,8 +82,15 @@ def calcola_disegno(g: nx.Graph) -> dict | None:
 
     nodi = list(g.nodes())
     indice = {nodo: i for i, nodo in enumerate(nodi)}
-    return {
+    disegno = {
         "nodi": [[round(posizioni[n][0], 4), round(posizioni[n][1], 4), colore.get(n, -1), g.degree(n)]
                  for n in nodi],
         "archi": [[indice[a], indice[b]] for a, b in g.edges()],
     }
+    # Nomi e gruppi dei nodi, se lo script di importazione li ha scritti sul grafo (attributi "nome" e "gruppo").
+    # Il gruppo è un'etichetta che viene dai dati (es. lo schieramento di un libro), non dal calcolo delle comunità.
+    if any("nome" in g.nodes[n] for n in nodi):
+        disegno["nomi"] = [str(g.nodes[n].get("nome", n)) for n in nodi]
+    if any(g.nodes[n].get("gruppo") for n in nodi):
+        disegno["gruppi"] = [g.nodes[n].get("gruppo") for n in nodi]
+    return disegno
