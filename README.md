@@ -2,10 +2,38 @@
 
 Un catalogo di reti reali (biologiche, scientifiche, cerebrali) in cui ogni metrica
 è spiegata in parole semplici, per capire com'è fatta una rete anche senza essere esperti.
+È pensato per chi studia: chi segue un primo corso di reti, o chi vuole vedere com'è
+collegato quello che sta studiando.
 
 Stack: PostgreSQL · FastAPI + SQLAlchemy · networkx · Next.js + React + Tailwind
 
-L'idea completa, riquadro per riquadro, è in [CANVAS.md](CANVAS.md).
+L'idea, riquadro per riquadro (per chi, il problema, cosa offre), è in [CANVAS.md](CANVAS.md).
+
+## Cosa si può fare
+
+- **Sfogliare il catalogo** di 10 reti reali, filtrando per dominio e per tag.
+- **Leggere la scheda di una rete**: le metriche con una spiegazione a parole, la sua
+  storia (da dove viene e perché è famosa, con le fonti) e il **disegno** della rete,
+  colorato per comunità.
+- **Esplorare il disegno**: zoom con la rotella o con i bottoni, trascinamento, schermo intero.
+  Passando sopra un nodo si vedono quanti collegamenti ha e i suoi triangoli (in verde)
+  e le V aperte (tratteggiate), cioè da dove viene il clustering.
+- **Cliccare su ogni metrica** per aprire la sua definizione, con un piccolo esempio
+  disegnato e cosa vuol dire per quella rete.
+- **Confrontare due reti**: valori affiancati e le differenze spiegate.
+- **Analizzare una rete propria**: si incolla o si carica un elenco di collegamenti
+  (`a;b`, `a,b`, tab o spazi, una coppia per riga) e si ottengono metriche, spiegazione,
+  disegno e gli hub (i nodi più collegati e quelli che fanno da ponte).
+- **Pubblicarla** nella sezione *Reti degli utenti*, con un titolo, un tipo
+  (argomenti, persone, biologia, altro), un nome a scelta o in forma anonima,
+  e se si vuole una definizione per ogni hub. Chi l'ha pubblicata può modificare
+  le definizioni o cancellarla.
+- **Salvare le reti preferite** (con login).
+
+Un esempio tra le reti degli utenti: i concetti di un libro di microbiologia, collegati
+se compaiono nelle stesse pagine dell'indice analitico (586 concetti, 1006 collegamenti).
+Gli hub che ne escono (E. coli, proteine, azoto, DNA, virus, linfociti T…) sono gli
+argomenti che tengono insieme il libro.
 
 ## Online
 
@@ -36,7 +64,7 @@ e dati iniziali e lancia i test.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-script.txt   # le librerie dell'API più scipy, per i disegni
 cp .env.example .env            # poi in .env scrivi una SECRET_KEY
 
 createdb catalogo_reti
@@ -59,19 +87,30 @@ quella online) si imposta la variabile `NEXT_PUBLIC_API_URL`.
 Prima di caricare modifiche: `npx eslint .` (codice scritto bene) e `npm run build`
 (il sito si costruisce come online).
 
-## Importare le reti (metriche e spiegazioni)
+**Aggiornare un database che esiste già** (per esempio quello online) senza perdere i dati:
+
+```bash
+psql "$INDIRIZZO_DEL_DATABASE" -f db/aggiorna_2026_12.sql
+```
+
+Aggiunge le colonne e la tabella nuove solo se mancano, quindi si può lanciare più volte.
+
+## Importare le reti (metriche, disegni e storie)
 
 ```bash
 source .venv/bin/activate
 python -m scripts.importa_reti
 ```
 
-Scarica 10 reti da [Netzschleuder](https://networks.skewed.de), calcola le metriche con
-networkx e le salva nel database, con una spiegazione in parole semplici. Ci mette qualche
-minuto. Si può rilanciare: le reti già presenti vengono aggiornate, non duplicate.
+Scarica 10 reti da [Netzschleuder](https://networks.skewed.de), calcola le metriche e il
+disegno con networkx e salva tutto nel database, con una spiegazione in parole semplici e
+la storia della rete. Ci mette qualche minuto. Si può rilanciare: le reti già presenti
+vengono aggiornate, non duplicate.
 Attenzione: `bash avvia.sh` ricrea le tabelle da zero, quindi dopo va rilanciato anche questo.
 
 - `scripts/metriche.py`: i calcoli e le frasi (nessun internet, nessun database: si testa da solo)
+- `scripts/disegno.py`: la posizione dei nodi e il colore delle comunità
+- `scripts/storie.py`: la storia di ogni rete, con le fonti
 - `scripts/importa_reti.py`: l'elenco delle reti, il download e il salvataggio
 
 Le spiegazioni sono costruite con regole a partire dai numeri, con i termini di paragone
@@ -108,10 +147,11 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 |---|---|---|
 | `utenti` | chi usa l'app | |
 | `domini` | biologia, collaborazioni, neuroscienze, sociali | un dominio ha tante reti (uno a molti) |
-| `reti` | le reti e le loro metriche | appartiene a un dominio |
+| `reti` | le reti del catalogo: metriche, disegno, storia e fonti | appartiene a un dominio |
 | `tag` | parole chiave | |
 | `reti_tag` | tabella ponte | reti ↔ tag (molti a molti) |
 | `preferiti` | chi ha salvato cosa, e quando | utenti ↔ reti (molti a molti) |
+| `reti_utenti` | le reti pubblicate dagli utenti: testo, analisi, tipo, definizioni degli hub | appartiene a un utente (uno a molti) |
 
 ## Le rotte
 
@@ -122,7 +162,14 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 | `GET /tag` | elenco tag | no |
 | `GET /reti?dominio_id=&tag=` | catalogo con filtri | no |
 | `GET /reti/confronta?a=&b=` | confronta due reti: valori affiancati, quale è più alto, differenze a parole (400 se è la stessa rete; 404 se una non esiste) | no |
-| `GET /reti/{rete_id}` | dettaglio di una rete (404 se non esiste) | no |
+| `GET /reti/{rete_id}` | dettaglio di una rete, con storia e fonti (404 se non esiste) | no |
+| `GET /reti/{rete_id}/disegno` | posizione, comunità e grado dei nodi, e i collegamenti (404 se la rete non c'è o è troppo grande da disegnare) | no |
+| `POST /analizza` | analizza una rete incollata: metriche, spiegazione, disegno, hub (400 se il testo non si legge; 413 se è troppo grande) | no |
+| `GET /reti-utenti?tipo=` | le reti pubblicate dagli utenti, con filtro per tipo | no |
+| `GET /reti-utenti/{id}` | una rete pubblicata, con analisi e definizioni | no |
+| `POST /reti-utenti` | pubblica una rete (201); l'analisi la rifà il server | sì |
+| `PUT /reti-utenti/{id}/definizioni` | modifica le definizioni degli hub (403 se la rete è di un altro) | sì |
+| `DELETE /reti-utenti/{id}` | cancella una rete pubblicata (204; 403 se è di un altro) | sì |
 | `POST /utenti` | registrazione (201; 409 se l'email c'è già; 422 se la password ha meno di 8 caratteri) | no |
 | `POST /login` | restituisce il biglietto (token JWT, valido 30 minuti); 401 se email o password sono sbagliate | no |
 | `GET /me` | chi sono (401 senza biglietto, o se è falso o scaduto) | sì |
@@ -132,19 +179,33 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 
 Le rotte con "login: sì" vogliono l'intestazione `Authorization: Bearer <biglietto>`,
 che si ottiene da `POST /login`. Su `/docs` si usa il lucchetto **Authorize**.
-L'utente lo riconosce il server dal biglietto: nessuno può toccare i preferiti di un altro.
+L'utente lo riconosce il server dal biglietto: nessuno può toccare i preferiti
+o le reti pubblicate di un altro.
 
 ## Scelte
 
-- **Le metriche sono salvate, non calcolate al volo.** Si ricavano dal file della rete,
-  che non sta nel database, e calcolarle richiede tempo. Le scrive lo script di
-  importazione una volta sola; l'API le legge e basta.
+- **Le metriche del catalogo sono salvate, non calcolate al volo.** Si ricavano dal file
+  della rete, che non sta nel database, e calcolarle richiede tempo. Le scrive lo script di
+  importazione una volta sola; l'API le legge e basta. Le reti caricate dagli utenti invece
+  si analizzano al momento, con un limite di 5.000 nodi e 20.000 collegamenti.
+- **Il disegno si calcola una volta e si salva** come elenco di coordinate (JSONB).
+  Ogni pezzo della rete viene disposto per conto suo e poi i pezzi vengono affiancati:
+  altrimenti i nodi isolati finiscono lontanissimi e il pezzo principale diventa un puntino.
+  Oltre 2.000 nodi o 10.000 collegamenti la rete non viene disegnata, perché diventa una macchia.
+- **Il server rifà l'analisi quando si pubblica una rete**: non si fida dei numeri
+  mandati dal browser.
+- **Le definizioni degli hub le scrive chi pubblica**, con parole sue o da fonti aperte
+  (per esempio Wikipedia o OpenStax), mai copiate da un libro. Se un hub non ha
+  definizione, il sito mostra un link per cercarlo su Wikipedia.
 - **`domini` è una tabella e non una lista fissa con `CHECK`**: ogni dominio ha una
   descrizione e ne arriveranno di nuovi con nuove reti.
 - **Lo stato della rete** (`da_importare`, `importata`, `errore`) dice se le metriche
   sono pronte. Un vincolo nel database impedisce che una rete risulti "importata" senza metriche.
-- **I permessi si controllano nel backend**: ogni utente vede e modifica solo i propri preferiti.
-- **Catalogo pubblico, preferiti riservati**: chiunque può esplorare, il login serve per salvare.
+- **I permessi si controllano nel backend**: ogni utente vede e modifica solo i propri
+  preferiti e le proprie reti.
+- **Password solo come hash** (`pwdlib` con argon2), chiave dei token solo sul server.
+- **Catalogo pubblico, preferiti e pubblicazione con login**: chiunque può esplorare e
+  analizzare, il login serve per salvare.
 - **Indici sulle colonne dei filtri** (`reti.dominio_id`, `reti_tag.tag_id`): i filtri del
   catalogo restano veloci anche con molte reti.
 - **Comunità e distanze sul pezzo principale.** Una rete spezzata in tanti pezzi
@@ -152,39 +213,21 @@ L'utente lo riconosce il server dal biglietto: nessuno può toccare i preferiti 
   un numero vero ma che non dice niente.
 - **Metriche non calcolabili = vuote (NULL), mai 0.** Se tutti i nodi hanno lo stesso grado
   l'assortatività non è definita: la scheda mostra "non calcolabile" invece di un numero falso.
+- **Versioni delle librerie fissate** in `requirements.txt`: senza numero, a ogni messa
+  online si installerebbe l'ultima uscita, e una combinazione nuova può rompere l'API.
 
-## Rischi e decisioni (confronto con più IA)
+## Idee per il futuro
 
-Ho chiesto un'analisi dei rischi a Claude, Gemini, Kimi, ChatGPT e Grok con lo stesso
-prompt (ruolo: critico), poi ho deciso io cosa accettare e cosa rifiutare.
-
-| Rischio o proposta | Decisione | Perché |
-|---|---|---|
-| Reti grandi troppo lente da analizzare | Accettata: 10 reti piccole, metriche calcolate una volta | Tutte le IA d'accordo |
-| Messa online all'ultimo momento | Accettata: prima online il backend, poi il sito, con margine prima della demo | Il primo deploy fa sempre uscire problemi |
-| Login che espone password o token | Accettata: password solo come hash, chiave JWT solo sul server, account di prova | Dati personali |
-| Preferiti non isolati tra utenti | Accettata: test con due utenti, l'utente lo riconosce il server dal token | Sicurezza |
-| Metriche non definite (NaN) | Accettata: salvate come NULL, mostrate "non calcolabile" | Un numero falso inganna chi impara |
-| Confronto di una rete con se stessa | Errore 400 "Scegli due reti diverse" (non "nessuna differenza") | Più chiaro nel sito, facile da testare |
-| Disegnare il grafo della rete | Rifiutata per ora | Su reti reali diventa una "macchia"; meglio schede e barre |
-| passlib + bcrypt per le password (proposta di Grok) | Rifiutata: uso `pwdlib[argon2]` | È la libreria del corso, più aggiornata |
-| Server gratuito che "si addormenta" | Accettata: aprire il sito 15 minuti prima, video di backup | Demo senza sorprese |
-
-## Cosa non fa (ancora)
-
-Per ora il catalogo mostra solo le 10 reti già analizzate. Ho intenzione di aggiungere:
-
-- **caricare reti proprie**: chi usa il sito inserisce i suoi nodi e collegamenti e ottiene
-  la stessa scheda con metriche e spiegazioni;
-- **calcolare le metriche dal vivo**, per le reti caricate dagli utenti;
-- **disegnare il grafo interattivo**, almeno per le reti piccole, dove si legge bene.
-
-Non sono previsti commenti, funzioni social o un chatbot.
+- **Unire le reti di più materie** (per esempio tutti gli esami di una laurea in biologia)
+  per trovare gli argomenti che tornano ovunque.
+- **Definizioni per tutti i nodi**, non solo per gli hub.
+- **Versione in inglese** del sito e delle spiegazioni.
+- **Altre reti** nel catalogo.
 
 ## Fonti
 
 - **Dati delle reti:** [Netzschleuder](https://networks.skewed.de), il catalogo di reti di Tiago Peixoto. Tutte le 10 reti
-  vengono da lì; ogni rete ha il suo articolo originale, citato nella sua pagina su Netzschleuder (per esempio
+  vengono da lì; ogni rete ha il suo articolo originale, citato nella sua pagina sul sito e su Netzschleuder (per esempio
   W. W. Zachary, 1977, per il club di karate).
 - **Teoria:** M. Newman, *Networks: An Introduction* (Oxford University Press, 2010), per le definizioni delle
   metriche e per il confronto con le reti casuali.
