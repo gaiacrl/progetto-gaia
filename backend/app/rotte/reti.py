@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.confronto import frasi_confronto, metriche_confrontate
 from app.database import get_db
 from app.modelli import ReteDB, TagDB
-from app.schemi import Confronto, ReteBreve, ReteDettaglio
+from app.schemi import Confronto, Disegno, ReteBreve, ReteDettaglio
 
 router = APIRouter(prefix="/reti", tags=["reti"])
 
@@ -56,3 +56,16 @@ def dettaglio_rete(rete_id: int, db: Session = Depends(get_db)):
     if rete is None:
         raise HTTPException(status_code=404, detail="Rete non trovata")
     return rete
+
+
+# login: no
+@router.get("/{rete_id}/disegno", response_model=Disegno)
+def disegno_rete(rete_id: int, db: Session = Depends(get_db)):
+    """Posizioni e colori dei nodi, per disegnare la rete sul sito."""
+    rete = db.get(ReteDB, rete_id)
+    if rete is None:
+        raise HTTPException(status_code=404, detail="Rete non trovata")
+    if rete.disegno is None:
+        raise HTTPException(status_code=404, detail="Questa rete non ha un disegno: è troppo grande, "
+                                                    "oppure non è ancora stata importata")
+    return rete.disegno

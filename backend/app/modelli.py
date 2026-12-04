@@ -12,6 +12,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -79,10 +80,37 @@ class ReteDB(Base):
     distanza_media: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
 
     spiegazione: Mapped[str | None] = mapped_column(Text)
+    # Il disegno è grande (migliaia di numeri): deferred = si legge dal database solo quando serve,
+    # cioè nella rotta /reti/{id}/disegno, non nel catalogo o nella scheda.
+    disegno: Mapped[dict | None] = mapped_column(JSONB, deferred=True)
+    storia: Mapped[str | None] = mapped_column(Text)
+    storia_fonti: Mapped[str | None] = mapped_column(Text)   # una fonte per riga
     importata_il: Mapped[datetime | None] = mapped_column(TIMESTAMP)
 
     dominio: Mapped[DominioDB] = relationship(back_populates="reti")
     tag: Mapped[list[TagDB]] = relationship(secondary=reti_tag, order_by=TagDB.nome)
+
+
+class ReteUtenteDB(Base):
+    """Una rete analizzata e pubblicata da chi usa il sito (sezione "Reti degli utenti")."""
+    __tablename__ = "reti_utenti"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    utente_id: Mapped[int] = mapped_column(ForeignKey("utenti.id", ondelete="CASCADE"))
+    titolo: Mapped[str] = mapped_column(Text)
+    descrizione: Mapped[str] = mapped_column(Text, server_default="")
+    pseudonimo: Mapped[str | None] = mapped_column(Text)
+    tipo: Mapped[str] = mapped_column(Text, server_default="altro")   # argomenti, persone, biologia, altro
+    testo: Mapped[str] = mapped_column(Text, deferred=True)          # i collegamenti, come li ha scritti
+    analisi: Mapped[dict] = mapped_column(JSONB, deferred=True)      # metriche, spiegazione, disegno, hub
+    definizioni: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+    n_nodi: Mapped[int]
+    n_archi: Mapped[int]
+    pubblicata_il: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=func.now())
+
+    @property
+    def autore(self) -> str:
+        return self.pseudonimo or "Anonimo"
 
 
 class PreferitoDB(Base):

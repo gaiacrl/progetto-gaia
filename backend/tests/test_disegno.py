@@ -1,0 +1,66 @@
+# Test del disegno delle reti: lo script che calcola le posizioni e la rotta che le restituisce.
+import json
+
+import networkx as nx
+from sqlalchemy import text
+
+from app.database import engine
+from scripts.disegno import LIMITE_NODI, calcola_disegno
+
+
+def test_disegno_karate():
+    d = calcola_disegno(nx.karate_club_graph())
+    assert len(d["nodi"]) == 34
+    assert len(d["archi"]) == 78
+    for x, y, comunita, grado in d["nodi"]:
+        assert 0 <= x <= 1 and 0 <= y <= 1      # posizioni dentro il quadrato
+        assert -1 <= comunita <= 7
+        assert grado >= 1
+    assert d["nodi"][0][2] != -1                # il karate è un pezzo solo: tutti i nodi colorati
+
+
+def test_disegno_sempre_uguale():
+    # Stesso seme: rilanciando lo script il disegno non cambia
+    assert calcola_disegno(nx.karate_club_graph()) == calcola_disegno(nx.karate_club_graph())
+
+
+def test_pezzo_staccato_grigio():
+    # Due pezzi: i nodi del pezzo piccolo non sono nella componente principale, quindi grigi (-1)
+    g = nx.Graph([(1, 2), (2, 3), (3, 1), (3, 4), (10, 11)])
+    d = calcola_disegno(g)
+    indice = list(g.nodes())
+    assert d["nodi"][indice.index(10)][2] == -1
+    assert d["nodi"][indice.index(1)][2] != -1
+
+
+def test_rete_troppo_grande():
+    assert calcola_disegno(nx.path_graph(LIMITE_NODI + 1)) is None
+
+
+def test_rete_senza_collegamenti():
+    g = nx.Graph()
+    g.add_nodes_from([1, 2, 3])
+    assert calcola_disegno(g) is None
+
+
+def test_rotta_disegno_assente(client):
+    # Le reti di prova del seed non sono importate: niente disegno
+    prima = client.get("/reti").json()[0]
+    assert client.get(f"/reti/{prima['id']}/disegno").status_code == 404
+
+
+def test_rotta_disegno(client):
+    disegno = {"nodi": [[0, 0, 0, 1], [1, 1, 0, 1]], "archi": [[0, 1]]}
+    with engine.begin() as connessione:
+        connessione.execute(text("UPDATE reti SET disegno = CAST(:d AS JSONB) WHERE nome = 'diseasome'"),
+                            {"d": json.dumps(disegno)})
+    rete = next(r for r in client.get("/reti").json() if r["nome"] == "diseasome")
+    risposta = client.get(f"/reti/{rete['id']}/disegno")
+    assert risposta.status_code == 200
+    assert risposta.json() == disegno
+    # la scheda della rete non si porta dietro il disegno: resta leggera
+    assert "disegno" not in client.get(f"/reti/{rete['id']}").json()
+
+
+def test_rotta_disegno_rete_inesistente(client):
+    assert client.get("/reti/9999/disegno").status_code == 404

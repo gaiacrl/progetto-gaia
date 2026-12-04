@@ -12,8 +12,8 @@ if [ ! -d .venv ]; then
 fi
 source .venv/bin/activate
 
-echo "== 2/5 Librerie (requirements.txt)"
-pip install --quiet -r requirements.txt
+echo "== 2/5 Librerie (requirements-script.txt: quelle del sito + scipy per lo script)"
+pip install --quiet -r requirements-script.txt
 
 echo "== 3/5 File .env"
 if [ ! -f .env ]; then

@@ -5,7 +5,7 @@
 -- Il file è in UTF-8 (lettere accentate): su Windows psql userebbe un'altra codifica.
 SET client_encoding = 'UTF8';
 
-DROP TABLE IF EXISTS preferiti, reti_tag, reti, tag, domini, utenti;
+DROP TABLE IF EXISTS reti_utenti, preferiti, reti_tag, reti, tag, domini, utenti;
 
 -- Chi usa l'app. Serve per il login e per i preferiti.
 CREATE TABLE utenti (
@@ -63,6 +63,12 @@ CREATE TABLE reti (
     distanza_media          NUMERIC(6, 2) CHECK (distanza_media >= 0),            -- passi medi tra due nodi
 
     spiegazione             TEXT,          -- cosa significano i numeri, in parole semplici
+    -- il disegno della rete per il sito: posizione, comunità e grado di ogni nodo, e i collegamenti.
+    -- Vuoto se la rete è troppo grande da disegnare (lo decide scripts/disegno.py).
+    disegno                 JSONB,
+    -- da dove vengono i dati e cosa hanno scoperto gli studi originali (scripts/storie.py)
+    storia                  TEXT,
+    storia_fonti            TEXT,          -- le fonti della storia, una per riga
     importata_il            TIMESTAMP,
 
     -- coerenza: una rete "importata" deve avere le metriche principali
@@ -92,3 +98,23 @@ CREATE TABLE preferiti (
     salvato_il      TIMESTAMP NOT NULL DEFAULT now(),
     UNIQUE (utente_id, rete_id)          -- la stessa rete non si salva due volte
 );
+
+-- Le reti analizzate e pubblicate da chi usa il sito (sezione "Reti degli utenti").
+-- Per pubblicare serve il login; sul sito si vede solo lo pseudonimo (vuoto = "Anonimo").
+-- Chi l'ha pubblicata (o un admin) la può cancellare; se si cancella l'utente, spariscono anche le sue reti.
+CREATE TABLE reti_utenti (
+    id              SERIAL PRIMARY KEY,
+    utente_id       INTEGER NOT NULL REFERENCES utenti(id) ON DELETE CASCADE,
+    titolo          TEXT NOT NULL CHECK (length(titolo) BETWEEN 1 AND 120),
+    descrizione     TEXT NOT NULL DEFAULT '',
+    pseudonimo      TEXT,
+    tipo            TEXT NOT NULL DEFAULT 'altro'
+                    CHECK (tipo IN ('argomenti', 'persone', 'biologia', 'altro')),
+    testo           TEXT NOT NULL,                       -- i collegamenti, come li ha scritti l'utente
+    analisi         JSONB NOT NULL,                      -- metriche, spiegazione, disegno, hub
+    definizioni     JSONB NOT NULL DEFAULT '{}',         -- nome del nodo -> definizione scritta dall'utente
+    n_nodi          INTEGER NOT NULL CHECK (n_nodi >= 0),
+    n_archi         INTEGER NOT NULL CHECK (n_archi >= 0),
+    pubblicata_il   TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE INDEX reti_utenti_utente_id_idx ON reti_utenti (utente_id);
