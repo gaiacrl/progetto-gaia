@@ -1,6 +1,6 @@
 def test_elenco_domini(client):
     nomi = [d["nome"] for d in client.get("/domini").json()]
-    assert nomi == ["biologia", "collaborazioni", "neuroscienze", "sociali"]
+    assert nomi == ["biologia", "collaborazioni", "ecologia", "infrastrutture", "neuroscienze", "sociali"]
 
 
 def test_catalogo_completo(client):

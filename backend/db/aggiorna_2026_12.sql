@@ -28,3 +28,12 @@ CREATE INDEX IF NOT EXISTS reti_utenti_utente_id_idx ON reti_utenti (utente_id);
 -- Per chi aveva già creato la tabella prima del campo "tipo"
 ALTER TABLE reti_utenti ADD COLUMN IF NOT EXISTS tipo TEXT NOT NULL DEFAULT 'altro'
     CHECK (tipo IN ('argomenti', 'persone', 'biologia', 'altro'));
+
+-- Il nodo più collegato di ogni rete (serve per riconoscere gli hub)
+ALTER TABLE reti ADD COLUMN IF NOT EXISTS grado_massimo INTEGER CHECK (grado_massimo >= 0);
+
+-- I domini delle reti aggiunte dopo: ecologia e infrastrutture
+INSERT INTO domini (nome, descrizione) VALUES
+    ('ecologia',       'Reti alimentari: chi mangia chi in un ecosistema.'),
+    ('infrastrutture', 'Reti costruite dall''uomo per trasportare qualcosa, come la corrente elettrica.')
+ON CONFLICT (nome) DO NOTHING;

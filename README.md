@@ -1,6 +1,6 @@
 # NetReader • Catalogo di Reti (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
 
-Un catalogo di reti reali (biologiche, scientifiche, cerebrali) in cui ogni metrica
+Un catalogo di reti reali (biologiche, ecologiche, sociali, cerebrali) in cui ogni metrica
 è spiegata in parole semplici, per capire com'è fatta una rete anche senza essere esperti.
 È pensato per chi studia: chi segue un primo corso di reti, o chi vuole vedere com'è
 collegato quello che sta studiando.
@@ -11,13 +11,16 @@ L'idea, riquadro per riquadro (per chi, il problema, cosa offre), è in [CANVAS.
 
 ## Cosa si può fare
 
-- **Sfogliare il catalogo** di 10 reti reali, filtrando per dominio e per tag.
+- **Sfogliare il catalogo** di 20 reti reali, filtrando per dominio e per tag.
 - **Leggere la scheda di una rete**: le metriche con una spiegazione a parole, la sua
   storia (da dove viene e perché è famosa, con le fonti) e il **disegno** della rete,
   colorato per comunità.
 - **Esplorare il disegno**: zoom con la rotella o con i bottoni, trascinamento, schermo intero.
   Passando sopra un nodo si vedono quanti collegamenti ha e i suoi triangoli (in verde)
   e le V aperte (tratteggiate), cioè da dove viene il clustering.
+- **Vedere i tratti tipici del suo tipo**: per esempio le reti biologiche hanno di solito degli hub
+  e assortatività negativa, quelle alimentari sono fitte e con distanze di due passi. Per ogni
+  tratto il sito dice se questa rete lo ha o no, con i numeri.
 - **Cliccare su ogni metrica** per aprire la sua definizione, con un piccolo esempio
   disegnato e cosa vuol dire per quella rete.
 - **Confrontare due reti**: valori affiancati e le differenze spiegate.
@@ -102,7 +105,7 @@ source .venv/bin/activate
 python -m scripts.importa_reti
 ```
 
-Scarica 10 reti da [Netzschleuder](https://networks.skewed.de), calcola le metriche e il
+Scarica 20 reti da [Netzschleuder](https://networks.skewed.de), calcola le metriche e il
 disegno con networkx e salva tutto nel database, con una spiegazione in parole semplici e
 la storia della rete. Ci mette qualche minuto. Si può rilanciare: le reti già presenti
 vengono aggiornate, non duplicate.
@@ -112,6 +115,9 @@ Attenzione: `bash avvia.sh` ricrea le tabelle da zero, quindi dopo va rilanciato
 - `scripts/disegno.py`: la posizione dei nodi e il colore delle comunità
 - `scripts/storie.py`: la storia di ogni rete, con le fonti
 - `scripts/importa_reti.py`: l'elenco delle reti, il download e il salvataggio
+
+I tratti tipici di ogni tipo di rete sono in `frontend/lib/tratti.js`, con le stesse soglie
+delle spiegazioni.
 
 Le spiegazioni sono costruite con regole a partire dai numeri, con i termini di paragone
 di M. Newman, *Networks: An Introduction* (Oxford University Press, 2010):
@@ -146,7 +152,7 @@ e prima di ogni test le tabelle vengono ricreate da zero: i tuoi dati non vengon
 | Tabella | Cosa ricorda | Relazioni |
 |---|---|---|
 | `utenti` | chi usa l'app | |
-| `domini` | biologia, collaborazioni, neuroscienze, sociali | un dominio ha tante reti (uno a molti) |
+| `domini` | biologia, collaborazioni, ecologia, infrastrutture, neuroscienze, sociali | un dominio ha tante reti (uno a molti) |
 | `reti` | le reti del catalogo: metriche, disegno, storia e fonti | appartiene a un dominio |
 | `tag` | parole chiave | |
 | `reti_tag` | tabella ponte | reti ↔ tag (molti a molti) |
@@ -223,10 +229,11 @@ o le reti pubblicate di un altro.
 - **Definizioni per tutti i nodi**, non solo per gli hub.
 - **Versione in inglese** del sito e delle spiegazioni.
 - **Altre reti** nel catalogo.
+- **Disegnare anche le reti grandi**, per esempio solo il loro nucleo più collegato.
 
 ## Fonti
 
-- **Dati delle reti:** [Netzschleuder](https://networks.skewed.de), il catalogo di reti di Tiago Peixoto. Tutte le 10 reti
+- **Dati delle reti:** [Netzschleuder](https://networks.skewed.de), il catalogo di reti di Tiago Peixoto. Tutte le 20 reti
   vengono da lì; ogni rete ha il suo articolo originale, citato nella sua pagina sul sito e su Netzschleuder (per esempio
   W. W. Zachary, 1977, per il club di karate).
 - **Teoria:** M. Newman, *Networks: An Introduction* (Oxford University Press, 2010), per le definizioni delle

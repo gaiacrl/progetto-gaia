@@ -63,6 +63,48 @@ RETI = [
      "dominio": "sociali", "tag": ["sport"],
      "descrizione": "Le squadre di football americano universitario nella stagione 2000: due squadre "
                     "sono collegate se hanno giocato una contro l'altra."},
+
+    # --- Reti aggiunte dopo: più biologia, ecologia e una rete tecnologica di confronto ---
+    {"nome": "ecoli_transcription", "versione": "v1.1", "titolo": "Regolazione dei geni in E. coli",
+     "dominio": "biologia", "tag": ["geni", "regolazione", "batteri"],
+     "descrizione": "Gruppi di geni (operoni) del batterio Escherichia coli: due nodi sono collegati se "
+                    "uno produce un fattore di trascrizione che accende o spegne l'altro."},
+    {"nome": "yeast_transcription", "versione": "yeast_transcription", "titolo": "Regolazione dei geni nel lievito",
+     "dominio": "biologia", "tag": ["geni", "regolazione", "lievito"],
+     "descrizione": "Geni del lievito di birra: due geni sono collegati se uno codifica un fattore di "
+                    "trascrizione che regola l'altro. Utile da confrontare con quella di E. coli."},
+    {"nome": "celegans_metabolic", "versione": "celegans_metabolic", "titolo": "Metabolismo del verme C. elegans",
+     "dominio": "biologia", "tag": ["metabolismo"],
+     "descrizione": "Le molecole del metabolismo del verme C. elegans: due molecole sono collegate se "
+                    "partecipano alla stessa reazione chimica."},
+    {"nome": "interactome_vidal", "versione": "HI-I-05", "titolo": "Proteine umane",
+     "dominio": "biologia", "tag": ["proteine"],
+     "descrizione": "Una delle prime mappe delle proteine umane: due proteine sono collegate se in "
+                    "laboratorio si legano l'una all'altra (saggio a due ibridi in lievito)."},
+    {"nome": "reactome", "versione": "reactome", "titolo": "Reazioni delle proteine umane (Reactome)",
+     "dominio": "biologia", "tag": ["proteine"],
+     "descrizione": "Proteine umane collegate se partecipano alle stesse reazioni o agli stessi complessi, "
+                    "secondo il database Reactome, curato a mano da biologi."},
+    {"nome": "malaria_genes", "versione": "HVR_6", "titolo": "Geni del parassita della malaria",
+     "dominio": "biologia", "tag": ["geni", "parassiti"],
+     "descrizione": "I geni var di Plasmodium falciparum, il parassita della malaria: due geni sono "
+                    "collegati se condividono un tratto di sequenza in una delle loro regioni più variabili."},
+    {"nome": "foodweb_baywet", "versione": "foodweb_baywet", "titolo": "Rete alimentare della Florida Bay",
+     "dominio": "ecologia", "tag": ["reti alimentari"],
+     "descrizione": "Le specie della Florida Bay nella stagione delle piogge: due specie sono collegate "
+                    "se una si nutre dell'altra."},
+    {"nome": "foodweb_little_rock", "versione": "foodweb_little_rock", "titolo": "Rete alimentare del Little Rock Lake",
+     "dominio": "ecologia", "tag": ["reti alimentari"],
+     "descrizione": "Le specie di un lago del Wisconsin (USA): due specie sono collegate se una si nutre "
+                    "dell'altra. È una delle reti alimentari più dettagliate mai costruite."},
+    {"nome": "polbooks", "versione": "polbooks", "titolo": "Libri di politica americana",
+     "dominio": "sociali", "tag": ["libri", "politica"],
+     "descrizione": "Libri sulla politica degli Stati Uniti venduti su Amazon: due libri sono collegati "
+                    "se vengono comprati spesso dalle stesse persone."},
+    {"nome": "power", "versione": "power", "titolo": "Rete elettrica degli Stati Uniti",
+     "dominio": "infrastrutture", "tag": ["energia"],
+     "descrizione": "La rete elettrica ad alta tensione degli stati occidentali degli Stati Uniti: "
+                    "centrali, trasformatori e stazioni, collegati se li unisce una linea."},
 ]
 
 URL_FILE = "https://networks.skewed.de/net/{nome}/files/{versione}.csv.zip"

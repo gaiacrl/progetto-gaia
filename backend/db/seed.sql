@@ -9,7 +9,9 @@ INSERT INTO domini (nome, descrizione) VALUES
     ('biologia',       'Reti di geni, proteine e malattie: come sono collegati i pezzi di un organismo.'),
     ('collaborazioni', 'Reti di persone che lavorano insieme, ad esempio scienziati che firmano articoli insieme.'),
     ('neuroscienze',   'Reti del cervello e dei neuroni: regioni o cellule nervose collegate tra loro.'),
-    ('sociali',        'Reti di persone, animali o personaggi e delle loro relazioni: amicizie, incontri, partite.');
+    ('sociali',        'Reti di persone, animali o personaggi e delle loro relazioni: amicizie, incontri, partite.'),
+    ('ecologia',       'Reti alimentari: chi mangia chi in un ecosistema.'),
+    ('infrastrutture', 'Reti costruite dall''uomo per trasportare qualcosa, come la corrente elettrica.');
 
 INSERT INTO tag (nome) VALUES
     ('malattie'), ('geni'), ('proteine'), ('lievito'),

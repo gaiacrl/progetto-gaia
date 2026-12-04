@@ -69,6 +69,7 @@ class ReteDB(Base):
     n_nodi: Mapped[int | None]
     n_archi: Mapped[int | None]
     grado_medio: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
+    grado_massimo: Mapped[int | None]
     n_componenti: Mapped[int | None]
     quota_componente_gigante: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     clustering: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))

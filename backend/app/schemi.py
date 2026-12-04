@@ -38,6 +38,7 @@ class ReteDettaglio(ReteBreve):
     descrizione: str
     fonte_url: str
     grado_medio: float | None
+    grado_massimo: int | None
     n_componenti: int | None
     quota_componente_gigante: float | None
     clustering: float | None

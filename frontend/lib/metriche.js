@@ -97,6 +97,8 @@ export const COLORI_DOMINIO = {
   collaborazioni: "bg-sky-100 text-sky-900",
   neuroscienze: "bg-violet-100 text-violet-900",
   sociali: "bg-amber-100 text-amber-900",
+  ecologia: "bg-lime-100 text-lime-900",
+  infrastrutture: "bg-slate-200 text-slate-900",
 };
 
 // I tipi di rete che un utente può pubblicare (lo stesso elenco del backend)
