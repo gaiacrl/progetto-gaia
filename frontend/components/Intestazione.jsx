@@ -21,7 +21,7 @@ export default function Intestazione() {
     <header className="border-b bg-background">
       <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
         <Link href="/" className="text-lg font-semibold">
-          Catalogo di Reti
+          NetReader
         </Link>
         <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
           Catalogo
